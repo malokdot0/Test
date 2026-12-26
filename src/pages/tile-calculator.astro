@@ -1,0 +1,79 @@
+---
+import { estimateTiles } from "../lib/tile";
+const pageTitle = "Tile Calculator | Tilewise";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Estimate floor tile quantity, waste allowance and full boxes from your room dimensions." />
+  <title>{pageTitle}</title><link rel="canonical" href="https://example.com/tile-calculator/" />
+</head>
+<body>
+<main class="shell">
+  <a class="back" href="/">← TILEWISE</a>
+  <header><p class="eyebrow">PROJECT CALCULATOR</p><h1>Tile quantity <em>estimator</em></h1><p>Enter your measurements to estimate tile count and full boxes.</p></header>
+  <section class="panel">
+    <div class="fields">
+      <label>Room length (ft)<input id="length" type="number" min=".01" step=".01" value="12"></label>
+      <label>Room width (ft)<input id="width" type="number" min=".01" step=".01" value="10"></label>
+      <label>Tile length (in)<input id="tileLength" type="number" min=".01" step=".01" value="12"></label>
+      <label>Tile width (in)<input id="tileWidth" type="number" min=".01" step=".01" value="12"></label>
+      <label>Waste allowance<select id="waste"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Tiles per box<input id="perBox" type="number" min="1" step="1" value="10"></label>
+    </div>
+    <button id="calculate" type="button">Calculate estimate</button>
+    <p id="error" role="alert" aria-live="polite"></p>
+    <div id="results" class="results" aria-live="polite">
+      <div><small>Floor area</small><strong id="area">120 sq ft</strong></div>
+      <div><small>Tiles including waste</small><strong id="tiles">132</strong></div>
+      <div class="highlight"><small>Full boxes to buy</small><strong id="boxes">14</strong></div>
+      <div><small>Tiles purchased</small><strong id="purchased">140</strong></div>
+    </div>
+    <p class="note">This is a rectangular-area estimate. Complex layouts, diagonal patterns, niches, borders and irregular rooms may require additional allowance. Check the tile manufacturer's stated box coverage.</p>
+    <button class="secondary" id="print" type="button">Print / Save as PDF</button>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function calculate(){
+  $("error").textContent = "";
+  const v = {
+    length: Number($("length").value), width: Number($("width").value),
+    tileLength: Number($("tileLength").value), tileWidth: Number($("tileWidth").value),
+    waste: Number($("waste").value), perBox: Number($("perBox").value)
+  };
+  if(Object.values(v).some(n => !Number.isFinite(n)) ||
+     [v.length,v.width,v.tileLength,v.tileWidth,v.perBox].some(n => n <= 0) ||
+     !Number.isInteger(v.perBox) || v.waste < 0 || v.waste > 30){
+    $("error").textContent = "Enter positive measurements, whole tiles per box, and waste from 0% to 30%.";
+    return;
+  }
+  const area = v.length * v.width;
+  const tileArea = v.tileLength * v.tileWidth / 144;
+  const base = Math.ceil(area / tileArea);
+  const needed = Math.ceil(base * (1 + v.waste / 100));
+  const boxes = Math.ceil(needed / v.perBox);
+  $("area").textContent = area.toFixed(2) + " sq ft";
+  $("tiles").textContent = needed.toLocaleString();
+  $("boxes").textContent = boxes.toLocaleString();
+  $("purchased").textContent = (boxes * v.perBox).toLocaleString();
+}
+$("calculate").addEventListener("click", calculate);
+$("print").addEventListener("click", () => window.print());
+calculate();
+</script>
+</body>
+</html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:900px;margin:auto;padding:32px 22px 70px}.back{color:#f4a261;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.14em}
+header{padding:52px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;color:#f4a261}header p:last-child{color:#aebbd0}
+.panel{background:#111c2d;border:1px solid #2b3b52;border-radius:16px;padding:26px}.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
+button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+.results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:26px}.results .highlight{border-color:#f4a261}
+.note,#error{color:#aebbd0;line-height:1.6;font-size:13px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+@media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}
+@media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.note{color:#444}}
+</style>
