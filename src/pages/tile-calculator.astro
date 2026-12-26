@@ -7,7 +7,8 @@ const pageTitle = "Tile Calculator | Tilewise";
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Estimate floor tile quantity, waste allowance and full boxes from your room dimensions." />
-  <title>{pageTitle}</title><link rel="canonical" href="https://example.com/tile-calculator/" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{pageTitle}</title>
 </head>
 <body>
 <main class="shell">
@@ -29,35 +30,34 @@ const pageTitle = "Tile Calculator | Tilewise";
       <div><small>Tiles including waste</small><strong id="tiles">132</strong></div>
       <div class="highlight"><small>Full boxes to buy</small><strong id="boxes">14</strong></div>
       <div><small>Tiles purchased</small><strong id="purchased">140</strong></div>
+      <div><small>Extra tiles after box rounding</small><strong id="surplus">8</strong></div>
     </div>
-    <p class="note">This is a rectangular-area estimate. Complex layouts, diagonal patterns, niches, borders and irregular rooms may require additional allowance. Check the tile manufacturer's stated box coverage.</p>
+    <p class="note">This is a rectangular-area estimate, not a cutting-layout plan. Complex layouts, diagonal patterns, niches, borders and irregular rooms may require additional allowance. The estimate rounds tile counts up, applies your waste percentage, then rounds up to full boxes. Check the tile manufacturer's stated coverage and box quantity before ordering.</p>
     <button class="secondary" id="print" type="button">Print / Save as PDF</button>
   </section>
 </main>
 <script>
+import { estimateTiles } from "../lib/tile";
 const $ = (id) => document.getElementById(id);
 function calculate(){
   $("error").textContent = "";
-  const v = {
-    length: Number($("length").value), width: Number($("width").value),
-    tileLength: Number($("tileLength").value), tileWidth: Number($("tileWidth").value),
-    waste: Number($("waste").value), perBox: Number($("perBox").value)
-  };
-  if(Object.values(v).some(n => !Number.isFinite(n)) ||
-     [v.length,v.width,v.tileLength,v.tileWidth,v.perBox].some(n => n <= 0) ||
-     !Number.isInteger(v.perBox) || v.waste < 0 || v.waste > 30){
-    $("error").textContent = "Enter positive measurements, whole tiles per box, and waste from 0% to 30%.";
-    return;
+  try {
+    const result = estimateTiles({
+      roomLength: Number($("length").value),
+      roomWidth: Number($("width").value),
+      tileLength: Number($("tileLength").value),
+      tileWidth: Number($("tileWidth").value),
+      wastePercent: Number($("waste").value),
+      tilesPerBox: Number($("perBox").value)
+    });
+    $("area").textContent = result.floorAreaSqFt.toFixed(2) + " sq ft";
+    $("tiles").textContent = result.tilesWithWaste.toLocaleString();
+    $("boxes").textContent = result.boxes.toLocaleString();
+    $("purchased").textContent = result.purchasedTiles.toLocaleString();
+    $("surplus").textContent = result.surplusTiles.toLocaleString();
+  } catch (error) {
+    $("error").textContent = error instanceof Error ? error.message : "Please check your measurements.";
   }
-  const area = v.length * v.width;
-  const tileArea = v.tileLength * v.tileWidth / 144;
-  const base = Math.ceil(area / tileArea);
-  const needed = Math.ceil(base * (1 + v.waste / 100));
-  const boxes = Math.ceil(needed / v.perBox);
-  $("area").textContent = area.toFixed(2) + " sq ft";
-  $("tiles").textContent = needed.toLocaleString();
-  $("boxes").textContent = boxes.toLocaleString();
-  $("purchased").textContent = (boxes * v.perBox).toLocaleString();
 }
 $("calculate").addEventListener("click", calculate);
 $("print").addEventListener("click", () => window.print());
