@@ -29,10 +29,15 @@ export function estimateTiles(input: TileEstimateInput): TileEstimate {
   positive("Tile length", input.tileLength);
   positive("Tile width", input.tileWidth);
   positive("Tiles per box", input.tilesPerBox);
+
+  if (!Number.isInteger(input.tilesPerBox)) {
+    throw new Error("Tiles per box must be a whole number.");
+  }
   if (!Number.isFinite(input.wastePercent) || input.wastePercent < 0 || input.wastePercent > 30) {
     throw new Error("Waste allowance must be between 0% and 30%.");
   }
 
+  // All dimensions are in feet for the room and inches for the tile.
   const floorAreaSqFt = input.roomLength * input.roomWidth;
   const tileAreaSqFt = (input.tileLength * input.tileWidth) / 144;
   const baseTileCount = Math.ceil(floorAreaSqFt / tileAreaSqFt);
@@ -62,7 +67,7 @@ export function estimateGroutVolumeLitres(input: {
   positive("Joint width", input.jointWidthMm);
   positive("Joint depth", input.jointDepthMm);
 
-  // Approximation for a regular square/rectangular grid; excludes tile-edge profile effects.
+  // Approximate regular-grid geometry only; not a manufacturer's product coverage figure.
   const areaM2 = input.lengthM * input.widthM;
   const jointFraction = (input.jointWidthMm / input.tileLengthMm) +
     (input.jointWidthMm / input.tileWidthMm);
