@@ -124,3 +124,34 @@ export function estimateGroutVolumeLitres(input: {
   const jointFraction = input.jointWidthMm / input.tileLengthMm + input.jointWidthMm / input.tileWidthMm;
   return areaM2 * 1_000_000 * jointFraction * input.jointDepthMm / 1_000_000;
 }
+
+export type GroutPackageEstimateInput = {
+  areaSqFt: number;
+  coveragePerPackageSqFt: number;
+  overagePercent: number;
+};
+
+export type GroutPackageEstimate = {
+  areaWithOverageSqFt: number;
+  packagesRequired: number;
+  estimatedCoveragePurchasedSqFt: number;
+  remainingCoverageSqFt: number;
+};
+
+/** Uses coverage from the exact manufacturer's product data; no generic coverage rate is assumed. */
+export function estimateGroutPackages(input: GroutPackageEstimateInput): GroutPackageEstimate {
+  positive("Area to grout", input.areaSqFt);
+  positive("Coverage per package", input.coveragePerPackageSqFt);
+  if (!Number.isFinite(input.overagePercent) || input.overagePercent < 0 || input.overagePercent > 30) {
+    throw new Error("Overage must be between 0% and 30%.");
+  }
+  const areaWithOverageSqFt = input.areaSqFt * (1 + input.overagePercent / 100);
+  const packagesRequired = Math.ceil(areaWithOverageSqFt / input.coveragePerPackageSqFt);
+  const estimatedCoveragePurchasedSqFt = packagesRequired * input.coveragePerPackageSqFt;
+  return {
+    areaWithOverageSqFt,
+    packagesRequired,
+    estimatedCoveragePurchasedSqFt,
+    remainingCoverageSqFt: estimatedCoveragePurchasedSqFt - areaWithOverageSqFt
+  };
+}

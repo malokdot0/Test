@@ -45,3 +45,14 @@ test("start alignment counts a complete final tile when dimensions fit exactly",
   assert.equal(r.fullTiles,4);
   assert.equal(r.cutPieces,0);
 });
+test("grout package estimator uses entered manufacturer coverage and rounds up", () => {
+  const r = estimateGroutPackages({areaSqFt:120,coveragePerPackageSqFt:50,overagePercent:10});
+  assert.equal(r.areaWithOverageSqFt,132);
+  assert.equal(r.packagesRequired,3);
+  assert.equal(r.estimatedCoveragePurchasedSqFt,150);
+  assert.equal(r.remainingCoverageSqFt,18);
+});
+test("grout package estimator rejects missing or invalid coverage", () => {
+  assert.throws(() => estimateGroutPackages({areaSqFt:100,coveragePerPackageSqFt:0,overagePercent:10}));
+  assert.throws(() => estimateGroutPackages({areaSqFt:100,coveragePerPackageSqFt:50,overagePercent:31}));
+});

@@ -1,0 +1,84 @@
+---
+const pageTitle = "Grout Estimator | Tilewise";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Estimate grout packages using coverage from your exact product's manufacturer data sheet or coverage calculator." />
+  <meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
+</head>
+<body>
+<main class="shell">
+  <a class="back" href="/">← TILEWISE</a>
+  <header><p class="eyebrow">PRODUCT-SPECIFIC PROJECT CALCULATOR</p><h1>Grout quantity <em>estimator</em></h1><p>Use the coverage stated for your exact grout product. Tilewise calculates the packages to buy without guessing a universal coverage rate.</p></header>
+  <section class="panel">
+    <div class="fields">
+      <label>Area to grout (sq ft)<input id="area" type="number" min="0.01" step="0.01" value="120" /></label>
+      <label>Coverage per package (sq ft)<input id="coverage" type="number" min="0.01" step="0.01" placeholder="Enter from product TDS" /></label>
+      <label>Overage allowance<select id="overage"><option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+      <label>Product / package note (optional)<input id="product" type="text" maxlength="90" placeholder="e.g. Product name — 10 lb bag" /></label>
+    </div>
+    <p class="hint">Find the coverage for your tile size, thickness and installed joint width in the current manufacturer's calculator or technical data sheet. Enter the coverage for one package (not total project coverage).</p>
+    <button id="calculate" type="button">Calculate grout packages</button><p id="error" role="alert" aria-live="polite"></p>
+    <div class="results" aria-live="polite">
+      <div><small>Area including overage</small><strong id="areaTotal">132.00 sq ft</strong></div>
+      <div class="highlight"><small>Packages to buy</small><strong id="packages">—</strong></div>
+      <div><small>Coverage purchased</small><strong id="purchased">—</strong></div>
+      <div><small>Estimated coverage remaining</small><strong id="remaining">—</strong></div>
+    </div>
+    <p id="summary" class="summary-note">Enter the manufacturer's coverage per package to calculate your estimate.</p>
+    <p class="note">This calculator only converts your entered product coverage into a package quantity. It does not independently verify the product, coverage chart, package size or regional formulation. Actual jobsite use can differ due to tile dimensions, joint width and depth, tile edges, surface conditions, waste and installation method. Follow the current product data sheet and installer guidance.</p>
+    <button class="secondary" id="print" type="button">Print / Save as PDF</button>
+  </section>
+  <section class="panel references">
+    <p class="eyebrow">OFFICIAL MANUFACTURER SOURCES</p><h2>Get the right coverage figure first.</h2>
+    <ul>
+      <li><a href="https://www.mapei.com/pr/en-us/product-calculator/tile-grouts" target="_blank" rel="noopener">MAPEI US Tile Grouts Calculator ↗</a> — enter tile length, width, thickness, joint width and area. MAPEI labels its output as an estimate.</li>
+      <li><a href="https://www.laticrete.com/solutions-for-you/contractors-and-installers/project-estimator" target="_blank" rel="noopener">LATICRETE Project Estimator ↗</a> — select the grout product and enter project and tile details.</li>
+      <li><a href="https://www.laticrete.com/coverage" target="_blank" rel="noopener">LATICRETE Coverage ↗</a> — manufacturer coverage charts and calculator resources.</li>
+      <li><a href="https://www.mapei.com/us/en-us/tools-and-downloads/product-calculators" target="_blank" rel="noopener">MAPEI Product Calculators ↗</a> — official product-specific calculators.</li>
+    </ul>
+    <p class="fine">Coverage can vary by region and product version. Use the current technical data sheet for the exact product and package you intend to purchase. The coverage figure is supplied by you; Tilewise does not present it as independently verified.</p>
+  </section>
+</main>
+<script>
+import { estimateGroutPackages } from "../lib/tile";
+const $ = (id) => document.getElementById(id);
+function calculate(){
+  $("error").textContent = "";
+  try {
+    const area = Number($("area").value);
+    const coverage = Number($("coverage").value);
+    const overage = Number($("overage").value);
+    const r = estimateGroutPackages({areaSqFt:area,coveragePerPackageSqFt:coverage,overagePercent:overage});
+    $("areaTotal").textContent = r.areaWithOverageSqFt.toFixed(2) + " sq ft";
+    $("packages").textContent = r.packagesRequired.toLocaleString();
+    $("purchased").textContent = r.estimatedCoveragePurchasedSqFt.toFixed(2) + " sq ft";
+    $("remaining").textContent = r.remainingCoverageSqFt.toFixed(2) + " sq ft";
+    const product = $("product").value.trim();
+    $("summary").textContent = (product ? product + ": " : "") + r.packagesRequired + " package(s) based on " + coverage + " sq ft coverage per package and " + overage + "% overage.";
+  } catch (error) {
+    $("error").textContent = error instanceof Error ? error.message : "Enter valid measurements and product coverage.";
+  }
+}
+$("calculate").addEventListener("click",calculate);
+$("print").addEventListener("click",()=>window.print());
+$("coverage").addEventListener("input",calculate);
+$("area").addEventListener("input",calculate);
+$("overage").addEventListener("change",calculate);
+calculate();
+</script>
+</body>
+</html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:920px;margin:auto;padding:32px 22px 70px}.back{color:#f4a261;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.14em}
+header{padding:48px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;color:#f4a261}header p:last-child,.references>p{color:#aebbd0;line-height:1.7}
+.panel{background:#111c2d;border:1px solid #2b3b52;border-radius:16px;padding:26px;margin-bottom:20px}.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
+button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}.hint,.note,#error,.summary-note{color:#aebbd0;line-height:1.65;font-size:13px}.hint{padding:12px 14px;background:#0b1423;border-left:2px solid #f4a261;border-radius:5px}.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:24px}.results .highlight{border-color:#f4a261}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+.references h2{font-size:23px}.references li{margin:12px 0;color:#c6d2e2;line-height:1.5}.references a{color:#f4a261}.fine{font-size:12px;color:#9eacc0;line-height:1.6}
+@media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}@media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.note,.hint,.references>p,.references li{color:#333}}
+</style>
