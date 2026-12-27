@@ -104,9 +104,9 @@ $("csv").addEventListener("click", () => {
   const rows = [["Item","Quantity","Notes"], ...currentItems.map(x => [x.name,x.quantity,x.note])];
   const csv = rows.map(row => row.map(value => {
     const raw = String(value);
-    const safe = /^[\\s]*[=+\\-@]/.test(raw) ? "'" + raw : raw;
+    const safe = /^[\s]*[=+\-@]/.test(raw) ? "'" + raw : raw;
     return '"' + safe.replaceAll('"','""') + '"';
-  }).join(",")).join("\\r\\n");
+  }).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
   const a = document.createElement("a"); a.href=url; a.download="tilewise-shopping-list.csv"; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
