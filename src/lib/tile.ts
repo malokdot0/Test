@@ -17,7 +17,11 @@ export type TileEstimate = {
   surplusTiles: number;
 };
 
-function ceilCount(value: number): number {\n  return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);\n}\n\nfunction positive(name: string, value: number): void {
+function ceilCount(value: number): number {
+  return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
+}
+
+function positive(name: string, value: number): void {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`${name} must be a number greater than zero.`);
   }
