@@ -126,6 +126,9 @@ export function estimateGroutVolumeLitres(input: {
   positive("Length", input.lengthM); positive("Width", input.widthM);
   positive("Tile length", input.tileLengthMm); positive("Tile width", input.tileWidthMm);
   positive("Joint width", input.jointWidthMm); positive("Joint depth", input.jointDepthMm);
+  if (input.jointWidthMm >= input.tileLengthMm || input.jointWidthMm >= input.tileWidthMm) {
+    throw new Error("Grout joint width must be smaller than both tile dimensions.");
+  }
   const areaM2 = input.lengthM * input.widthM;
   const jointFraction = input.jointWidthMm / input.tileLengthMm + input.jointWidthMm / input.tileWidthMm;
   return areaM2 * 1_000_000 * jointFraction * input.jointDepthMm / 1_000_000;
@@ -282,8 +285,9 @@ export function estimateProjectCost(input: ProjectCostInput): ProjectCostEstimat
   if (!Number.isInteger(input.mortarBags)) throw new Error("Mortar bag quantity must be a whole number.");
   if (input.taxPercent > 100) throw new Error("Tax rate cannot exceed 100%.");
 
-  const areaWithWasteSqFt = money(input.netAreaSqFt * (1 + input.wastePercent / 100));
-  const tileCost = money(areaWithWasteSqFt * input.tilePricePerSqFt);
+  const rawAreaWithWasteSqFt = input.netAreaSqFt * (1 + input.wastePercent / 100);
+  const areaWithWasteSqFt = money(rawAreaWithWasteSqFt);
+  const tileCost = money(rawAreaWithWasteSqFt * input.tilePricePerSqFt);
   const groutCost = money(input.groutPackages * input.groutPricePerPackage);
   const mortarCost = money(input.mortarBags * input.mortarPricePerBag);
   const laborCost = money(input.netAreaSqFt * input.laborPricePerSqFt);
