@@ -30,47 +30,83 @@ export function estimateTiles(input: TileEstimateInput): TileEstimate {
   positive("Tile width", input.tileWidth);
   positive("Tiles per box", input.tilesPerBox);
 
-  if (!Number.isInteger(input.tilesPerBox)) {
-    throw new Error("Tiles per box must be a whole number.");
-  }
+  if (!Number.isInteger(input.tilesPerBox)) throw new Error("Tiles per box must be a whole number.");
   if (!Number.isFinite(input.wastePercent) || input.wastePercent < 0 || input.wastePercent > 30) {
     throw new Error("Waste allowance must be between 0% and 30%.");
   }
 
-  // All dimensions are in feet for the room and inches for the tile.
   const floorAreaSqFt = input.roomLength * input.roomWidth;
   const tileAreaSqFt = (input.tileLength * input.tileWidth) / 144;
   const baseTileCount = Math.ceil(floorAreaSqFt / tileAreaSqFt);
   const tilesWithWaste = Math.ceil(baseTileCount * (1 + input.wastePercent / 100));
   const boxes = Math.ceil(tilesWithWaste / input.tilesPerBox);
   const purchasedTiles = boxes * input.tilesPerBox;
+  return { floorAreaSqFt, tileAreaSqFt, baseTileCount, tilesWithWaste, boxes, purchasedTiles, surplusTiles: purchasedTiles - tilesWithWaste };
+}
 
+export type LayoutInput = {
+  roomLength: number;
+  roomWidth: number;
+  tileLength: number;
+  tileWidth: number;
+  jointWidth: number;
+  orientation: "straight" | "rotated";
+  alignment: "center" | "start";
+};
+
+export type AxisLayout = { pieces: number; fullTiles: number; edgeCut: number };
+export type LayoutEstimate = {
+  rows: number; columns: number; totalPieces: number;
+  fullTiles: number; cutPieces: number; edgeCutLength: number; edgeCutWidth: number;
+  areaSqFt: number; orientation: "straight" | "rotated"; alignment: "center" | "start";
+};
+
+function layoutAxis(room: number, tile: number, joint: number, alignment: "center" | "start"): AxisLayout {
+  positive("Room dimension", room);
+  positive("Tile dimension", tile);
+  if (!Number.isFinite(joint) || joint < 0 || joint >= tile) throw new Error("Grout joint must be 0 or greater and smaller than the tile.");
+  const pitch = tile + joint;
+  const pieces = Math.max(1, Math.ceil((room + joint) / pitch - 1e-10));
+  if (alignment === "center") {
+    const pattern = pieces * tile + (pieces - 1) * joint;
+    const edgeCut = tile + (room - pattern) / 2;
+    return { pieces, fullTiles: Math.max(0, pieces - 2), edgeCut: Math.max(0, edgeCut) };
+  }
+  const fullTiles = Math.floor((room + joint) / pitch + 1e-10);
+  const edgeCut = Math.max(0, room - fullTiles * pitch + joint);
+  return { pieces, fullTiles, edgeCut };
+}
+
+export function estimateLayout(input: LayoutInput): LayoutEstimate {
+  positive("Room length", input.roomLength);
+  positive("Room width", input.roomWidth);
+  positive("Tile length", input.tileLength);
+  positive("Tile width", input.tileWidth);
+  if (!Number.isFinite(input.jointWidth) || input.jointWidth < 0) throw new Error("Grout joint cannot be negative.");
+  const tileL = input.orientation === "rotated" ? input.tileWidth : input.tileLength;
+  const tileW = input.orientation === "rotated" ? input.tileLength : input.tileWidth;
+  const alongLength = layoutAxis(input.roomLength, tileL, input.jointWidth, input.alignment);
+  const alongWidth = layoutAxis(input.roomWidth, tileW, input.jointWidth, input.alignment);
+  const totalPieces = alongLength.pieces * alongWidth.pieces;
+  const fullTiles = alongLength.fullTiles * alongWidth.fullTiles;
   return {
-    floorAreaSqFt,
-    tileAreaSqFt,
-    baseTileCount,
-    tilesWithWaste,
-    boxes,
-    purchasedTiles,
-    surplusTiles: purchasedTiles - tilesWithWaste
+    rows: alongWidth.pieces, columns: alongLength.pieces, totalPieces, fullTiles,
+    cutPieces: totalPieces - fullTiles,
+    edgeCutLength: alongLength.edgeCut, edgeCutWidth: alongWidth.edgeCut,
+    areaSqFt: input.roomLength * input.roomWidth,
+    orientation: input.orientation, alignment: input.alignment
   };
 }
 
+/** Approximate regular-grid geometry only; not a manufacturer's product coverage figure. */
 export function estimateGroutVolumeLitres(input: {
   lengthM: number; widthM: number; tileLengthMm: number; tileWidthMm: number;
   jointWidthMm: number; jointDepthMm: number;
 }): number {
-  positive("Length", input.lengthM);
-  positive("Width", input.widthM);
-  positive("Tile length", input.tileLengthMm);
-  positive("Tile width", input.tileWidthMm);
-  positive("Joint width", input.jointWidthMm);
-  positive("Joint depth", input.jointDepthMm);
-
-  // Approximate regular-grid geometry only; not a manufacturer's product coverage figure.
+  positive("Length", input.lengthM); positive("Width", input.widthM);
+  positive("Tile length", input.tileLengthMm); positive("Tile width", input.tileWidthMm);
+  positive("Joint width", input.jointWidthMm); positive("Joint depth", input.jointDepthMm);
   const areaM2 = input.lengthM * input.widthM;
-  const jointFraction = (input.jointWidthMm / input.tileLengthMm) +
-    (input.jointWidthMm / input.tileWidthMm);
-  const volumeMm3 = areaM2 * 1_000_000 * jointFraction * input.jointDepthMm;
-  return volumeMm3 / 1_000_000;
+  const jointFraction = input.jointWidthMm / input.tileLengthMm + input.jointWidthMm / input.tileWidthMm;
+  return areaM2 * 1_000_000 * jointFraction * input.jointDepthMm / 1_000_000;
 }
