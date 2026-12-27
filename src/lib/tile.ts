@@ -273,7 +273,7 @@ export function estimateProjectCost(input: ProjectCostInput): ProjectCostEstimat
   if (!Number.isInteger(input.mortarBags)) throw new Error("Mortar bag quantity must be a whole number.");
   if (input.taxPercent > 100) throw new Error("Tax rate cannot exceed 100%.");
 
-  const areaWithWasteSqFt = input.netAreaSqFt * (1 + input.wastePercent / 100);
+  const areaWithWasteSqFt = money(input.netAreaSqFt * (1 + input.wastePercent / 100));
   const tileCost = money(areaWithWasteSqFt * input.tilePricePerSqFt);
   const groutCost = money(input.groutPackages * input.groutPricePerPackage);
   const mortarCost = money(input.mortarBags * input.mortarPricePerBag);
