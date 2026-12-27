@@ -1,0 +1,126 @@
+---
+const pageTitle = "Tile Project Shopping List | Tilewise";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Create a tile project shopping list with rounded-up tile boxes, grout packages and mortar bags using product-specific coverage." />
+<meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
+</head>
+<body>
+<main class="shell">
+<a class="back" href="/">← TILEWISE</a>
+<header><p class="eyebrow">PROJECT MATERIALS CHECKLIST</p><h1>Your tile project <em>shopping list</em></h1><p>Turn your measurements into a practical buy-list. Package coverage is based on the exact product data you enter—not a generic guess.</p></header>
+<section class="panel">
+<h2>1. Tile details</h2>
+<div class="fields">
+<label>Net area to tile (sq ft)<input id="area" type="number" min="0.01" step="0.01" value="100"></label>
+<label>Tile length (in)<input id="tileLength" type="number" min="0.01" step="0.01" value="12"></label>
+<label>Tile width (in)<input id="tileWidth" type="number" min="0.01" step="0.01" value="24"></label>
+<label>Tiles per box<input id="tilesPerBox" type="number" min="1" step="1" value="8"></label>
+<label>Tile waste allowance<select id="tileWaste"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option><option value="0">0%</option></select></label>
+</div>
+<h2>2. Product-specific package coverage</h2>
+<div class="fields">
+<label>Grout coverage per package (sq ft)<input id="groutCoverage" type="number" min="0.01" step="0.01" placeholder="From exact grout TDS"></label>
+<label>Grout overage<select id="groutOverage"><option value="0">0%</option><option value="5" selected>5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+<label>Mortar / adhesive coverage per bag (sq ft)<input id="mortarCoverage" type="number" min="0.01" step="0.01" placeholder="From exact mortar TDS"></label>
+<label>Mortar overage<select id="mortarOverage"><option value="0">0%</option><option value="5" selected>5%</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+</div>
+<p class="hint">Use coverage for the exact product, package size, tile format and installation method from its current technical data sheet (TDS) or manufacturer calculator. Coverage varies with trowel, substrate, tile size, joint and conditions. Do not reuse another product's rate. Tile waste and grout/mortar overage are separate allowances.</p>
+<h2>3. Add optional project items</h2>
+<div class="fields">
+<label>Extra item 1<input id="extraName1" type="text" placeholder="e.g. tile spacers"></label>
+<label>Quantity<input id="extraQty1" type="number" min="0" step="1" value="1"></label>
+<label>Extra item 2<input id="extraName2" type="text" placeholder="e.g. edge trim"></label>
+<label>Quantity<input id="extraQty2" type="number" min="0" step="1" value="0"></label>
+<label>Extra item 3<input id="extraName3" type="text" placeholder="e.g. waterproofing membrane"></label>
+<label>Quantity<input id="extraQty3" type="number" min="0" step="1" value="0"></label>
+</div>
+<button id="calculate" type="button">Build shopping list</button><p id="error" role="alert" aria-live="polite"></p>
+<div id="listWrap" class="listWrap" aria-live="polite">
+<h2>Your checklist</h2><p class="muted">Enter both product coverage values, then build your list.</p><div id="items"></div>
+</div>
+<p class="note">Planning estimate only. Tile count is area-based and may not cover the exact cuts required by your layout. Confirm quantities with your installer, especially for patterned layouts, niches, corners, sloped surfaces and irregular rooms. Grout and mortar package counts are estimates based only on the coverage values you provide.</p>
+<div class="buttons"><button class="secondary" id="csv" type="button" disabled>Export CSV</button><button class="secondary" id="print" type="button" disabled>Print / Save PDF</button></div>
+</section>
+</main>
+<script>
+import { estimateShoppingList } from "../lib/tile";
+const $ = id => document.getElementById(id);
+let currentItems = [];
+function addItem(name, qty, note = "") {
+  const row = document.createElement("label");
+  row.className = "checkrow";
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  const text = document.createElement("span");
+  text.textContent = name;
+  const quantity = document.createElement("strong");
+  quantity.textContent = qty;
+  const detail = document.createElement("small");
+  detail.textContent = note;
+  row.append(checkbox, text, quantity, detail);
+  $("items").append(row);
+  currentItems.push({name, quantity:qty, note});
+}
+function calculate() {
+  $("error").textContent = "";
+  try {
+    const r = estimateShoppingList({
+      areaSqFt:Number($("area").value), tileLengthIn:Number($("tileLength").value),
+      tileWidthIn:Number($("tileWidth").value), tileWastePercent:Number($("tileWaste").value),
+      tilesPerBox:Number($("tilesPerBox").value),
+      groutCoveragePerPackageSqFt:Number($("groutCoverage").value),
+      groutOveragePercent:Number($("groutOverage").value),
+      mortarCoveragePerBagSqFt:Number($("mortarCoverage").value),
+      mortarOveragePercent:Number($("mortarOverage").value)
+    });
+    $("items").replaceChildren();
+    currentItems = [];
+    addItem("Tile boxes", r.tileBoxes + " boxes", r.tilesPurchased + " tiles to purchase; " + r.tileCountWithWaste + " tiles incl. waste");
+    addItem("Grout", r.groutPackages + " packages", r.groutAreaWithOverageSqFt.toFixed(2) + " sq ft incl. grout overage");
+    addItem("Mortar / adhesive", r.mortarBags + " bags", r.mortarAreaWithOverageSqFt.toFixed(2) + " sq ft incl. mortar overage");
+    for (let i=1;i<=3;i++) {
+      const name = $("extraName"+i).value.trim();
+      const qty = Number($("extraQty"+i).value);
+      if (!Number.isFinite(qty) || qty < 0 || !Number.isInteger(qty)) throw new Error("Extra item quantities must be whole numbers of zero or more.");
+      if (name && qty > 0) addItem(name, String(qty), "User-entered quantity");
+    }
+    $("csv").disabled = false;
+    $("print").disabled = false;
+  } catch(e) {
+    currentItems = [];
+    $("items").replaceChildren();
+    $("csv").disabled = true;
+    $("print").disabled = true;
+    $("error").textContent = e instanceof Error ? e.message : "Check your entries and try again.";
+  }
+}
+$("calculate").addEventListener("click", calculate);
+$("print").addEventListener("click", () => window.print());
+$("csv").addEventListener("click", () => {
+  const rows = [["Item","Quantity","Notes"], ...currentItems.map(x => [x.name,x.quantity,x.note])];
+  const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"','""') + '"').join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a"); a.href=url; a.download="tilewise-shopping-list.csv"; a.click(); URL.revokeObjectURL(url);
+});
+for (const id of ["area","tileLength","tileWidth","tilesPerBox","tileWaste","groutCoverage","groutOverage","mortarCoverage","mortarOverage","extraName1","extraQty1","extraName2","extraQty2","extraName3","extraQty3"]) $(id).addEventListener("change", calculate);
+</script>
+</body>
+</html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:940px;margin:auto;padding:32px 22px 70px}.back{color:#f4a261;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.14em}
+header{padding:48px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;color:#f4a261}header p:last-child,.hint,.note,.muted{color:#aebbd0;line-height:1.65}
+.panel{background:#111c2d;border:1px solid #2b3b52;border-radius:16px;padding:26px}.panel h2{font-size:17px;margin:24px 0 16px}.panel h2:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}
+input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
+.hint{font-size:12px;padding:12px 14px;background:#0b1423;border-left:2px solid #f4a261;border-radius:5px}
+button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.listWrap{margin-top:28px;padding-top:10px;border-top:1px solid #34465e}.checkrow{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:15px;margin:10px 0;background:#0b1423;border:1px solid #293a51;border-radius:9px}.checkrow input{width:18px;height:18px;accent-color:#f4a261}.checkrow span{font-weight:750;color:#f3f6fb}.checkrow strong{color:#f4a261}.checkrow small{grid-column:2/-1;color:#9eacc0}
+.note,#error{color:#aebbd0;line-height:1.65;font-size:13px}#error{color:#ff9b9b}.buttons{display:flex;gap:12px;flex-wrap:wrap}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+@media(max-width:560px){.fields{grid-template-columns:1fr}.panel{padding:18px}.buttons{display:grid}.checkrow{grid-template-columns:22px 1fr auto}}
+@media print{body{background:white;color:#111}.back,button{display:none}.panel,.checkrow{background:white;color:#111;border:1px solid #bbb}.checkrow span,.checkrow strong{color:#111}.hint,.note,.muted,.checkrow small{color:#333}.checkrow input{accent-color:#111}}
+</style>

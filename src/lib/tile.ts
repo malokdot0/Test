@@ -283,3 +283,55 @@ export function estimateProjectCost(input: ProjectCostInput): ProjectCostEstimat
   const tax = money(subtotal * input.taxPercent / 100);
   return { areaWithWasteSqFt, tileCost, groutCost, mortarCost, laborCost, otherCosts, subtotal, tax, total: money(subtotal + tax) };
 }
+
+
+export type ShoppingListInput = {
+  areaSqFt: number;
+  tileLengthIn: number;
+  tileWidthIn: number;
+  tileWastePercent: number;
+  tilesPerBox: number;
+  groutCoveragePerPackageSqFt: number;
+  groutOveragePercent: number;
+  mortarCoveragePerBagSqFt: number;
+  mortarOveragePercent: number;
+};
+
+export type ShoppingListEstimate = {
+  tileAreaSqFt: number;
+  tileBaseCount: number;
+  tileCountWithWaste: number;
+  tileBoxes: number;
+  tilesPurchased: number;
+  groutAreaWithOverageSqFt: number;
+  groutPackages: number;
+  mortarAreaWithOverageSqFt: number;
+  mortarBags: number;
+};
+
+/** Package estimates use coverage entered from the exact product's current technical data sheet. */
+export function estimateShoppingList(input: ShoppingListInput): ShoppingListEstimate {
+  positive("Project area", input.areaSqFt);
+  positive("Tile length", input.tileLengthIn);
+  positive("Tile width", input.tileWidthIn);
+  positive("Tiles per box", input.tilesPerBox);
+  positive("Grout coverage per package", input.groutCoveragePerPackageSqFt);
+  positive("Mortar coverage per bag", input.mortarCoveragePerBagSqFt);
+  if (!Number.isInteger(input.tilesPerBox)) throw new Error("Tiles per box must be a whole number.");
+  for (const [name, value] of [["Tile waste", input.tileWastePercent], ["Grout overage", input.groutOveragePercent], ["Mortar overage", input.mortarOveragePercent]] as const) {
+    if (!Number.isFinite(value) || value < 0 || value > 30) throw new Error(name + " must be between 0% and 30%.");
+  }
+  const tileAreaSqFt = input.tileLengthIn * input.tileWidthIn / 144;
+  const tileBaseCount = Math.ceil(input.areaSqFt / tileAreaSqFt);
+  const tileCountWithWaste = Math.ceil(tileBaseCount * (1 + input.tileWastePercent / 100));
+  const tileBoxes = Math.ceil(tileCountWithWaste / input.tilesPerBox);
+  const tilesPurchased = tileBoxes * input.tilesPerBox;
+  const groutAreaWithOverageSqFt = input.areaSqFt * (1 + input.groutOveragePercent / 100);
+  const groutPackages = Math.ceil(groutAreaWithOverageSqFt / input.groutCoveragePerPackageSqFt);
+  const mortarAreaWithOverageSqFt = input.areaSqFt * (1 + input.mortarOveragePercent / 100);
+  const mortarBags = Math.ceil(mortarAreaWithOverageSqFt / input.mortarCoveragePerBagSqFt);
+  return {
+    tileAreaSqFt, tileBaseCount, tileCountWithWaste, tileBoxes, tilesPurchased,
+    groutAreaWithOverageSqFt, groutPackages, mortarAreaWithOverageSqFt, mortarBags
+  };
+}

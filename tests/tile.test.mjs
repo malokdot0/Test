@@ -102,3 +102,45 @@ test("project cost estimator rejects invalid area, quantities, prices and tax", 
   assert.throws(() => estimateProjectCost({...base,tilePricePerSqFt:-1}));
   assert.throws(() => estimateProjectCost({...base,taxPercent:101}));
 });
+
+
+import { estimateShoppingList } from "../src/lib/tile.ts";
+
+test("shopping list rounds tile boxes, grout packages and mortar bags up independently", () => {
+  const r = estimateShoppingList({
+    areaSqFt: 100, tileLengthIn: 12, tileWidthIn: 24, tileWastePercent: 10, tilesPerBox: 8,
+    groutCoveragePerPackageSqFt: 50, groutOveragePercent: 10,
+    mortarCoveragePerBagSqFt: 45, mortarOveragePercent: 5
+  });
+  assert.equal(r.tileAreaSqFt, 2);
+  assert.equal(r.tileBaseCount, 50);
+  assert.equal(r.tileCountWithWaste, 55);
+  assert.equal(r.tileBoxes, 7);
+  assert.equal(r.tilesPurchased, 56);
+  assert.equal(r.groutPackages, 3);
+  assert.equal(r.mortarBags, 3);
+});
+
+test("shopping list supports exact package coverage and zero overage", () => {
+  const r = estimateShoppingList({
+    areaSqFt: 100, tileLengthIn: 10, tileWidthIn: 10, tileWastePercent: 0, tilesPerBox: 10,
+    groutCoveragePerPackageSqFt: 100, groutOveragePercent: 0,
+    mortarCoveragePerBagSqFt: 100, mortarOveragePercent: 0
+  });
+  assert.equal(r.tileBaseCount, 144);
+  assert.equal(r.tileBoxes, 15);
+  assert.equal(r.groutPackages, 1);
+  assert.equal(r.mortarBags, 1);
+});
+
+test("shopping list rejects missing coverage, fractional boxes and invalid overage", () => {
+  const base = {
+    areaSqFt: 100, tileLengthIn: 12, tileWidthIn: 12, tileWastePercent: 10, tilesPerBox: 10,
+    groutCoveragePerPackageSqFt: 50, groutOveragePercent: 10,
+    mortarCoveragePerBagSqFt: 40, mortarOveragePercent: 10
+  };
+  assert.throws(() => estimateShoppingList({...base, groutCoveragePerPackageSqFt: 0}));
+  assert.throws(() => estimateShoppingList({...base, mortarCoveragePerBagSqFt: -1}));
+  assert.throws(() => estimateShoppingList({...base, tilesPerBox: 2.5}));
+  assert.throws(() => estimateShoppingList({...base, tileWastePercent: 31}));
+});
