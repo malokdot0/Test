@@ -67,7 +67,11 @@ function calculate(){
   $("areaWaste").textContent = r.areaWithWasteSqFt.toFixed(2)+" sq ft";
   for(const [id,value] of [["tileCost",r.tileCost],["groutCost",r.groutCost],["mortarCost",r.mortarCost],["laborCost",r.laborCost],["otherCost",r.otherCosts],["subtotal",r.subtotal],["tax",r.tax],["total",r.total]]) $(id).textContent=fmt(value);
   lastEstimate = r;
- }catch(e){lastEstimate=null;$("error").textContent=e instanceof Error?e.message:"Check your entries and try again.";}
+ }catch(e){
+  lastEstimate=null;
+  for(const id of ["areaWaste","tileCost","groutCost","mortarCost","laborCost","otherCost","subtotal","tax","total"]) $(id).textContent="—";
+  $("error").textContent=e instanceof Error?e.message:"Check your entries and try again.";
+ }
 }
 $("calculate").addEventListener("click",calculate);
 $("print").addEventListener("click",()=>window.print());

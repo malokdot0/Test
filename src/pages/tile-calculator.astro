@@ -56,6 +56,7 @@ function calculate(){
     $("purchased").textContent = result.purchasedTiles.toLocaleString();
     $("surplus").textContent = result.surplusTiles.toLocaleString();
   } catch (error) {
+    for (const id of ["area","tiles","boxes","purchased","surplus"]) $(id).textContent = "—";
     $("error").textContent = error instanceof Error ? error.message : "Please check your measurements.";
   }
 }

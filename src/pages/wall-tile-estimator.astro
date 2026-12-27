@@ -62,7 +62,11 @@ function calculate(){
   $("purchased").textContent=r.purchasedTiles.toLocaleString();
   $("surplus").textContent=r.surplusTiles.toLocaleString();
   $("summary").textContent="Estimated tile area including waste: "+r.areaWithWasteSqFt.toFixed(2)+" sq ft. Buy "+r.boxes+" full box(es), based on "+$("perBox").value+" tiles per box.";
- }catch(e){$("error").textContent=e instanceof Error?e.message:"Check your measurements and try again.";}
+ }catch(e){
+  for(const id of ["gross","net","tiles","boxes","purchased","surplus"]) $(id).textContent="—";
+  $("summary").textContent="Correct the entries to calculate your estimate.";
+  $("error").textContent=e instanceof Error?e.message:"Check your measurements and try again.";
+ }
 }
 $("calculate").addEventListener("click",calculate);
 $("print").addEventListener("click",()=>window.print());

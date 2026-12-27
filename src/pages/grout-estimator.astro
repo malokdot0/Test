@@ -59,6 +59,8 @@ function calculate(){
     const product = $("product").value.trim();
     $("summary").textContent = (product ? product + ": " : "") + r.packagesRequired + " package(s) based on " + coverage + " sq ft coverage per package and " + overage + "% overage.";
   } catch (error) {
+    for (const id of ["areaTotal","packages","purchased","remaining"]) $(id).textContent = "—";
+    $("summary").textContent = "Correct the entries to calculate your estimate.";
     $("error").textContent = error instanceof Error ? error.message : "Enter valid measurements and product coverage.";
   }
 }
