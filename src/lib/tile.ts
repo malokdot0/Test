@@ -17,7 +17,7 @@ export type TileEstimate = {
   surplusTiles: number;
 };
 
-function positive(name: string, value: number): void {
+function ceilCount(value: number): number {\n  return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);\n}\n\nfunction positive(name: string, value: number): void {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`${name} must be a number greater than zero.`);
   }
@@ -37,9 +37,9 @@ export function estimateTiles(input: TileEstimateInput): TileEstimate {
 
   const floorAreaSqFt = input.roomLength * input.roomWidth;
   const tileAreaSqFt = (input.tileLength * input.tileWidth) / 144;
-  const baseTileCount = Math.ceil(floorAreaSqFt / tileAreaSqFt);
-  const tilesWithWaste = Math.ceil(baseTileCount * (1 + input.wastePercent / 100));
-  const boxes = Math.ceil(tilesWithWaste / input.tilesPerBox);
+  const baseTileCount = ceilCount(floorAreaSqFt / tileAreaSqFt);
+  const tilesWithWaste = ceilCount(baseTileCount * (1 + input.wastePercent / 100));
+  const boxes = ceilCount(tilesWithWaste / input.tilesPerBox);
   const purchasedTiles = boxes * input.tilesPerBox;
   return { floorAreaSqFt, tileAreaSqFt, baseTileCount, tilesWithWaste, boxes, purchasedTiles, surplusTiles: purchasedTiles - tilesWithWaste };
 }
@@ -146,7 +146,7 @@ export function estimateGroutPackages(input: GroutPackageEstimateInput): GroutPa
     throw new Error("Overage must be between 0% and 30%.");
   }
   const areaWithOverageSqFt = input.areaSqFt * (1 + input.overagePercent / 100);
-  const packagesRequired = Math.ceil(areaWithOverageSqFt / input.coveragePerPackageSqFt);
+  const packagesRequired = ceilCount(areaWithOverageSqFt / input.coveragePerPackageSqFt);
   const estimatedCoveragePurchasedSqFt = packagesRequired * input.coveragePerPackageSqFt;
   return {
     areaWithOverageSqFt,
@@ -207,9 +207,9 @@ export function estimateWallTiles(input: WallTileEstimateInput): WallTileEstimat
   }
   const netTileAreaSqFt = grossWallAreaSqFt - input.openingAreaSqFt;
   const tileAreaSqFt = input.tileLengthIn * input.tileWidthIn / 144;
-  const baseTileCount = Math.ceil(netTileAreaSqFt / tileAreaSqFt);
-  const tilesWithWaste = Math.ceil(baseTileCount * (1 + input.wastePercent / 100));
-  const boxes = Math.ceil(tilesWithWaste / input.tilesPerBox);
+  const baseTileCount = ceilCount(netTileAreaSqFt / tileAreaSqFt);
+  const tilesWithWaste = ceilCount(baseTileCount * (1 + input.wastePercent / 100));
+  const boxes = ceilCount(tilesWithWaste / input.tilesPerBox);
   const purchasedTiles = boxes * input.tilesPerBox;
   return {
     grossWallAreaSqFt, openingAreaSqFt: input.openingAreaSqFt, netTileAreaSqFt,
@@ -322,14 +322,14 @@ export function estimateShoppingList(input: ShoppingListInput): ShoppingListEsti
     if (!Number.isFinite(value) || value < 0 || value > 30) throw new Error(name + " must be between 0% and 30%.");
   }
   const tileAreaSqFt = input.tileLengthIn * input.tileWidthIn / 144;
-  const tileBaseCount = Math.ceil(input.areaSqFt / tileAreaSqFt);
-  const tileCountWithWaste = Math.ceil(tileBaseCount * (1 + input.tileWastePercent / 100));
-  const tileBoxes = Math.ceil(tileCountWithWaste / input.tilesPerBox);
+  const tileBaseCount = ceilCount(input.areaSqFt / tileAreaSqFt);
+  const tileCountWithWaste = ceilCount(tileBaseCount * (1 + input.tileWastePercent / 100));
+  const tileBoxes = ceilCount(tileCountWithWaste / input.tilesPerBox);
   const tilesPurchased = tileBoxes * input.tilesPerBox;
   const groutAreaWithOverageSqFt = input.areaSqFt * (1 + input.groutOveragePercent / 100);
-  const groutPackages = Math.ceil(groutAreaWithOverageSqFt / input.groutCoveragePerPackageSqFt);
+  const groutPackages = ceilCount(groutAreaWithOverageSqFt / input.groutCoveragePerPackageSqFt);
   const mortarAreaWithOverageSqFt = input.areaSqFt * (1 + input.mortarOveragePercent / 100);
-  const mortarBags = Math.ceil(mortarAreaWithOverageSqFt / input.mortarCoveragePerBagSqFt);
+  const mortarBags = ceilCount(mortarAreaWithOverageSqFt / input.mortarCoveragePerBagSqFt);
   return {
     tileAreaSqFt, tileBaseCount, tileCountWithWaste, tileBoxes, tilesPurchased,
     groutAreaWithOverageSqFt, groutPackages, mortarAreaWithOverageSqFt, mortarBags
