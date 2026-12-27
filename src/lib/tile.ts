@@ -155,3 +155,66 @@ export function estimateGroutPackages(input: GroutPackageEstimateInput): GroutPa
     remainingCoverageSqFt: estimatedCoveragePurchasedSqFt - areaWithOverageSqFt
   };
 }
+
+
+export type WallTileEstimateInput = {
+  mainWallWidthFt: number;
+  additionalWallWidthFt: number;
+  additionalWallCount: number;
+  wallHeightFt: number;
+  openingAreaSqFt: number;
+  tileLengthIn: number;
+  tileWidthIn: number;
+  wastePercent: number;
+  tilesPerBox: number;
+};
+
+export type WallTileEstimate = {
+  grossWallAreaSqFt: number;
+  openingAreaSqFt: number;
+  netTileAreaSqFt: number;
+  areaWithWasteSqFt: number;
+  baseTileCount: number;
+  tilesWithWaste: number;
+  boxes: number;
+  purchasedTiles: number;
+  surplusTiles: number;
+};
+
+/** Estimates wall-tile material for a main wall plus up to two equal additional walls. */
+export function estimateWallTiles(input: WallTileEstimateInput): WallTileEstimate {
+  positive("Main wall width", input.mainWallWidthFt);
+  positive("Wall height", input.wallHeightFt);
+  positive("Tile length", input.tileLengthIn);
+  positive("Tile width", input.tileWidthIn);
+  positive("Tiles per box", input.tilesPerBox);
+  if (!Number.isFinite(input.additionalWallWidthFt) || input.additionalWallWidthFt < 0) {
+    throw new Error("Additional wall width cannot be negative.");
+  }
+  if (!Number.isInteger(input.additionalWallCount) || input.additionalWallCount < 0 || input.additionalWallCount > 2) {
+    throw new Error("Additional wall count must be 0, 1 or 2.");
+  }
+  if (!Number.isInteger(input.tilesPerBox)) throw new Error("Tiles per box must be a whole number.");
+  if (!Number.isFinite(input.openingAreaSqFt) || input.openingAreaSqFt < 0) {
+    throw new Error("Opening area cannot be negative.");
+  }
+  if (!Number.isFinite(input.wastePercent) || input.wastePercent < 0 || input.wastePercent > 30) {
+    throw new Error("Waste allowance must be between 0% and 30%.");
+  }
+  const grossWallAreaSqFt = input.wallHeightFt * (input.mainWallWidthFt + input.additionalWallWidthFt * input.additionalWallCount);
+  if (input.openingAreaSqFt >= grossWallAreaSqFt) {
+    throw new Error("Opening area must be smaller than the total wall area.");
+  }
+  const netTileAreaSqFt = grossWallAreaSqFt - input.openingAreaSqFt;
+  const tileAreaSqFt = input.tileLengthIn * input.tileWidthIn / 144;
+  const baseTileCount = Math.ceil(netTileAreaSqFt / tileAreaSqFt);
+  const tilesWithWaste = Math.ceil(baseTileCount * (1 + input.wastePercent / 100));
+  const boxes = Math.ceil(tilesWithWaste / input.tilesPerBox);
+  const purchasedTiles = boxes * input.tilesPerBox;
+  return {
+    grossWallAreaSqFt, openingAreaSqFt: input.openingAreaSqFt, netTileAreaSqFt,
+    areaWithWasteSqFt: netTileAreaSqFt * (1 + input.wastePercent / 100),
+    baseTileCount, tilesWithWaste, boxes, purchasedTiles,
+    surplusTiles: purchasedTiles - tilesWithWaste
+  };
+}

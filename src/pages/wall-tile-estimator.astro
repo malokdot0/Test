@@ -1,0 +1,90 @@
+---
+const pageTitle = "Shower & Backsplash Tile Estimator | Tilewise";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Estimate wall tile area, tile quantities, waste and boxes for shower walls and kitchen backsplashes." />
+<meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
+</head>
+<body>
+<main class="shell">
+<a class="back" href="/">← TILEWISE</a>
+<header><p class="eyebrow">WALL TILE PROJECT PLANNER</p><h1>Shower & backsplash <em>estimator</em></h1><p>Estimate tile for a main wall plus up to two matching side walls. Subtract openings, allow for cuts and round up to full boxes.</p></header>
+<section class="panel">
+<h2>1. Wall measurements</h2>
+<div class="fields">
+<label>Main wall width (ft)<input id="mainWidth" type="number" min="0.01" step="0.01" value="5"></label>
+<label>Wall height (ft)<input id="height" type="number" min="0.01" step="0.01" value="8"></label>
+<label>Additional wall width (ft)<input id="sideWidth" type="number" min="0" step="0.01" value="3"></label>
+<label>Number of additional walls<select id="sideCount"><option value="0">0 — backsplash / one wall</option><option value="1">1 — two walls total</option><option value="2" selected>2 — three-wall shower</option></select></label>
+<label>Total openings to subtract (sq ft)<input id="openings" type="number" min="0" step="0.01" value="0"></label>
+</div>
+<p class="hint">Enter the combined area of windows, niches or other sections that will not receive tile. For a shower with two equal side walls, enter their shared width once and select 2.</p>
+<h2>2. Tile and packaging</h2>
+<div class="fields">
+<label>Tile length (in)<input id="tileLength" type="number" min="0.01" step="0.01" value="12"></label>
+<label>Tile width (in)<input id="tileWidth" type="number" min="0.01" step="0.01" value="24"></label>
+<label>Waste allowance<select id="waste"><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+<label>Tiles per box<input id="perBox" type="number" min="1" step="1" value="8"></label>
+</div>
+<button id="calculate" type="button">Calculate wall tile</button><p id="error" role="alert" aria-live="polite"></p>
+<div class="results" aria-live="polite">
+<div><small>Gross wall area</small><strong id="gross">—</strong></div>
+<div><small>Net area to tile</small><strong id="net">—</strong></div>
+<div><small>Tiles including waste</small><strong id="tiles">—</strong></div>
+<div class="highlight"><small>Full boxes to buy</small><strong id="boxes">—</strong></div>
+<div><small>Tiles purchased</small><strong id="purchased">—</strong></div>
+<div><small>Extra after box rounding</small><strong id="surplus">—</strong></div>
+</div>
+<p id="summary" class="summary">Your estimate will appear here.</p>
+<p class="note">This is an area-based material estimate, not a tile-by-tile cutting layout. It assumes the additional walls have the same width and height. It does not model niches, benches, sloped ceilings, corner returns, patterns, grout joints, complex cuts or out-of-square walls. Measure each wall and opening carefully; confirm box coverage and installation requirements with the tile manufacturer or installer.</p>
+<button class="secondary" id="print" type="button">Print / Save as PDF</button>
+</section>
+</main>
+<script>
+import { estimateWallTiles } from "../lib/tile";
+const $ = id => document.getElementById(id);
+function calculate(){
+ $("error").textContent="";
+ try{
+  const r=estimateWallTiles({
+   mainWallWidthFt:Number($("mainWidth").value),wallHeightFt:Number($("height").value),
+   additionalWallWidthFt:Number($("sideWidth").value),additionalWallCount:Number($("sideCount").value),
+   openingAreaSqFt:Number($("openings").value),tileLengthIn:Number($("tileLength").value),
+   tileWidthIn:Number($("tileWidth").value),wastePercent:Number($("waste").value),tilesPerBox:Number($("perBox").value)
+  });
+  $("gross").textContent=r.grossWallAreaSqFt.toFixed(2)+" sq ft";
+  $("net").textContent=r.netTileAreaSqFt.toFixed(2)+" sq ft";
+  $("tiles").textContent=r.tilesWithWaste.toLocaleString();
+  $("boxes").textContent=r.boxes.toLocaleString();
+  $("purchased").textContent=r.purchasedTiles.toLocaleString();
+  $("surplus").textContent=r.surplusTiles.toLocaleString();
+  $("summary").textContent="Estimated tile area including waste: "+r.areaWithWasteSqFt.toFixed(2)+" sq ft. Buy "+r.boxes+" full box(es), based on "+$("perBox").value+" tiles per box.";
+ }catch(e){$("error").textContent=e instanceof Error?e.message:"Check your measurements and try again.";}
+}
+$("calculate").addEventListener("click",calculate);
+$("print").addEventListener("click",()=>window.print());
+for(const id of ["mainWidth","height","sideWidth","sideCount","openings","tileLength","tileWidth","waste","perBox"]){
+ $(id).addEventListener("change",calculate);
+}
+calculate();
+</script>
+</body>
+</html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:940px;margin:auto;padding:32px 22px 70px}.back{color:#f4a261;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.14em}
+header{padding:48px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;color:#f4a261}header p:last-child,.hint,.note{color:#aebbd0;line-height:1.65}
+.panel{background:#111c2d;border:1px solid #2b3b52;border-radius:16px;padding:26px}.panel h2{font-size:17px;margin:24px 0 16px}.panel h2:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}
+input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
+.hint{font-size:12px;padding:12px 14px;background:#0b1423;border-left:2px solid #f4a261;border-radius:5px}
+button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}.results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}
+.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:25px}.results .highlight{border-color:#f4a261}
+.note,.summary,#error{color:#aebbd0;line-height:1.65;font-size:13px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+@media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}
+@media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.hint,.note,.summary{color:#333}}
+</style>
