@@ -18,6 +18,7 @@ jobs:
       - name: Report dependency advisories
         run: |
           npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, JSON.stringify(v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})), 'fixAvailable='+JSON.stringify(v.fixAvailable)); console.log('summary',JSON.stringify(a.metadata?.vulnerabilities))"
+          npm ls astro svgo css-select css-what domutils --all || true
+          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, 'range='+v.range, 'nodes='+JSON.stringify(v.nodes), 'effects='+JSON.stringify(v.effects), JSON.stringify(v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})), 'fixAvailable='+JSON.stringify(v.fixAvailable)); console.log('summary',JSON.stringify(a.metadata?.vulnerabilities))"
       - run: npm test
       - run: npm run build
