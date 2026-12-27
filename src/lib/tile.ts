@@ -66,15 +66,29 @@ function layoutAxis(room: number, tile: number, joint: number, alignment: "cente
   positive("Tile dimension", tile);
   if (!Number.isFinite(joint) || joint < 0 || joint >= tile) throw new Error("Grout joint must be 0 or greater and smaller than the tile.");
   const pitch = tile + joint;
-  const pieces = Math.max(1, Math.ceil((room + joint) / pitch - 1e-10));
+  const tolerance = 1e-8;
+
   if (alignment === "center") {
+    const pieces = Math.max(1, Math.ceil((room + joint) / pitch - tolerance));
+    if (pieces === 1) {
+      const isFull = Math.abs(room - tile) <= tolerance;
+      return { pieces: 1, fullTiles: isFull ? 1 : 0, edgeCut: Math.min(room, tile) };
+    }
     const pattern = pieces * tile + (pieces - 1) * joint;
-    const edgeCut = tile + (room - pattern) / 2;
-    return { pieces, fullTiles: Math.max(0, pieces - 2), edgeCut: Math.max(0, edgeCut) };
+    const edgeCut = Math.max(0, Math.min(tile, tile + (room - pattern) / 2));
+    const bothEdgesFull = Math.abs(edgeCut - tile) <= tolerance;
+    return { pieces, fullTiles: pieces - 2 + (bothEdgesFull ? 2 : 0), edgeCut };
   }
-  const fullTiles = Math.floor((room + joint) / pitch + 1e-10);
-  const edgeCut = Math.max(0, room - fullTiles * pitch + joint);
-  return { pieces, fullTiles, edgeCut };
+
+  const completeModules = Math.floor((room + joint) / pitch + tolerance);
+  const remainder = Math.max(0, room - completeModules * pitch + joint);
+  const hasEndPiece = remainder > tolerance;
+  const endIsFull = Math.abs(remainder - tile) <= tolerance;
+  return {
+    pieces: completeModules + (hasEndPiece ? 1 : 0),
+    fullTiles: completeModules + (endIsFull ? 1 : 0),
+    edgeCut: hasEndPiece ? Math.min(tile, remainder) : 0
+  };
 }
 
 export function estimateLayout(input: LayoutInput): LayoutEstimate {
