@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles, estimateGroutVolumeLitres, estimateProjectCost } from "../src/lib/tile.ts";
+import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles, estimateGroutVolumeLitres, estimateProjectCost, estimateShoppingList } from "../src/lib/tile.ts";
 
 test("tile quantity, waste and full box rounding", () => {
   const r = estimateTiles({roomLength:12,roomWidth:10,tileLength:12,tileWidth:12,wastePercent:10,tilesPerBox:10});
@@ -73,7 +73,6 @@ test("wall tile estimator handles one backsplash wall and rejects invalid openin
   assert.throws(() => estimateWallTiles({mainWallWidthFt:10,wallHeightFt:2,additionalWallWidthFt:0,additionalWallCount:0,openingAreaSqFt:20,tileLengthIn:6,tileWidthIn:6,wastePercent:0,tilesPerBox:10}));
 });
 
-import { estimateProjectCost } from "../src/lib/tile.ts";
 
 test("project cost estimator calculates user-entered costs and tax", () => {
   const r = estimateProjectCost({netAreaSqFt:100,wastePercent:10,tilePricePerSqFt:4,groutPackages:2,groutPricePerPackage:25,mortarBags:3,mortarPricePerBag:18,laborPricePerSqFt:5,otherCosts:40,taxPercent:8.25});
@@ -104,7 +103,6 @@ test("project cost estimator rejects invalid area, quantities, prices and tax", 
 });
 
 
-import { estimateShoppingList } from "../src/lib/tile.ts";
 
 test("shopping list rounds tile boxes, grout packages and mortar bags up independently", () => {
   const r = estimateShoppingList({
