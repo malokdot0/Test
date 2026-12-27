@@ -15,10 +15,13 @@ jobs:
         with:
           node-version-file: .node-version
       - run: npm install
+      - name: Smoke-test SVG optimizer
+        run: |
+          node --input-type=module -e 'import { optimize } from "svgo"; const svg = `<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>`; const result = optimize(svg); if (!result.data.includes("<svg")) throw new Error("Invalid SVG output"); console.log("SVGO compatibility smoke test passed")'
       - name: Report dependency advisories
         run: |
           npm audit --json > npm-audit.json || true
           npm ls astro svgo css-select css-what domutils --all || true
-          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, 'range='+v.range, 'nodes='+JSON.stringify(v.nodes), 'effects='+JSON.stringify(v.effects), JSON.stringify(v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})), 'fixAvailable='+JSON.stringify(v.fixAvailable)); console.log('summary',JSON.stringify(a.metadata?.vulnerabilities))"
+          node -e "const a=require('./npm-audit.json'); for (const [n,v] of Object.entries(a.vulnerabilities||{})) console.log(n, v.severity, 'range='+v.range, 'nodes='+JSON.stringify(v.nodes), 'effects='+JSON.stringify(v.effects), JSON.stringify(v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})), 'fixAvailable='+JSON.stringify(v.fixAvailable)); const v=a.metadata?.vulnerabilities||{}; console.log('summary',JSON.stringify(v)); if((v.total||0)>0) process.exit(1)"
       - run: npm test
       - run: npm run build
