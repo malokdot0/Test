@@ -101,7 +101,9 @@ export function estimateLayout(input: LayoutInput): LayoutEstimate {
   positive("Tile length", input.tileLength);
   positive("Tile width", input.tileWidth);
   if (!Number.isFinite(input.jointWidth) || input.jointWidth < 0) throw new Error("Grout joint cannot be negative.");
-  if (input.orientation !== "straight" && input.orientation !== "rotated") throw new Error("Choose a valid tile orientation.");\n  if (input.alignment !== "center" && input.alignment !== "start") throw new Error("Choose a valid layout alignment.");\n  const tileL = input.orientation === "rotated" ? input.tileWidth : input.tileLength;
+  if (input.orientation !== "straight" && input.orientation !== "rotated") throw new Error("Choose a valid tile orientation.");
+  if (input.alignment !== "center" && input.alignment !== "start") throw new Error("Choose a valid layout alignment.");
+  const tileL = input.orientation === "rotated" ? input.tileWidth : input.tileLength;
   const tileW = input.orientation === "rotated" ? input.tileLength : input.tileWidth;
   const alongLength = layoutAxis(input.roomLength, tileL, input.jointWidth, input.alignment);
   const alongWidth = layoutAxis(input.roomWidth, tileW, input.jointWidth, input.alignment);
@@ -205,7 +207,10 @@ export function estimateWallTiles(input: WallTileEstimateInput): WallTileEstimat
   if (!Number.isFinite(input.wastePercent) || input.wastePercent < 0 || input.wastePercent > 30) {
     throw new Error("Waste allowance must be between 0% and 30%.");
   }
-  if (input.additionalWallCount > 0 && input.additionalWallWidthFt <= 0) {\n    throw new Error("Enter a positive width for the additional wall(s).");\n  }\n  const grossWallAreaSqFt = input.wallHeightFt * (input.mainWallWidthFt + input.additionalWallWidthFt * input.additionalWallCount);
+  if (input.additionalWallCount > 0 && input.additionalWallWidthFt <= 0) {
+    throw new Error("Enter a positive width for the additional wall(s).");
+  }
+  const grossWallAreaSqFt = input.wallHeightFt * (input.mainWallWidthFt + input.additionalWallWidthFt * input.additionalWallCount);
   if (input.openingAreaSqFt >= grossWallAreaSqFt) {
     throw new Error("Opening area must be smaller than the total wall area.");
   }

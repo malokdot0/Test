@@ -169,7 +169,6 @@ test("layout rejects invalid runtime enum values", () => {
   assert.throws(() => estimateLayout({...base,alignment:"unknown"}));
 });
 test("grout volume uses metric dimensions and rejects a joint as wide as a tile", () => {
-  const { estimateGroutVolumeLitres } = await import("../src/lib/tile.ts");
   const litres = estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:100,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10});
   assert.equal(litres,0.6);
   assert.throws(() => estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:3,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}));
