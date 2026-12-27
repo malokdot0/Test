@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles } from "../src/lib/tile.ts";
+import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles, estimateGroutVolumeLitres, estimateProjectCost } from "../src/lib/tile.ts";
 
 test("tile quantity, waste and full box rounding", () => {
   const r = estimateTiles({roomLength:12,roomWidth:10,tileLength:12,tileWidth:12,wastePercent:10,tilesPerBox:10});
@@ -161,4 +161,24 @@ test("wall and shopping-list exact percentage boundaries round to the intended i
   });
   assert.equal(list.tileCountWithWaste,55);
   assert.equal(list.tileBoxes,7);
+});
+
+test("layout rejects invalid runtime enum values", () => {
+  const base = {roomLength:120,roomWidth:96,tileLength:24,tileWidth:12,jointWidth:0.125,orientation:"straight",alignment:"center"};
+  assert.throws(() => estimateLayout({...base,orientation:"diagonal"}));
+  assert.throws(() => estimateLayout({...base,alignment:"unknown"}));
+});
+test("grout volume uses metric dimensions and rejects a joint as wide as a tile", () => {
+  const { estimateGroutVolumeLitres } = await import("../src/lib/tile.ts");
+  const litres = estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:100,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10});
+  assert.equal(litres,0.6);
+  assert.throws(() => estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:3,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}));
+});
+test("wall estimator requires a width when additional walls are selected", () => {
+  assert.throws(() => estimateWallTiles({mainWallWidthFt:5,wallHeightFt:8,additionalWallWidthFt:0,additionalWallCount:2,openingAreaSqFt:0,tileLengthIn:12,tileWidthIn:24,wastePercent:10,tilesPerBox:8}));
+});
+test("cost estimator calculates tile cost from unrounded area while displaying hundredths", () => {
+  const r = estimateProjectCost({netAreaSqFt:100.01,wastePercent:10,tilePricePerSqFt:100,groutPackages:0,groutPricePerPackage:0,mortarBags:0,mortarPricePerBag:0,laborPricePerSqFt:0,otherCosts:0,taxPercent:0});
+  assert.equal(r.areaWithWasteSqFt,110.01);
+  assert.equal(r.tileCost,11001.1);
 });
