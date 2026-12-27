@@ -153,7 +153,7 @@ test("tile waste and box rounding do not add a phantom tile from floating-point 
 });
 test("wall and shopping-list exact percentage boundaries round to the intended integer", () => {
   const wall = estimateWallTiles({mainWallWidthFt:10,wallHeightFt:10,additionalWallWidthFt:0,additionalWallCount:0,openingAreaSqFt:0,tileLengthIn:12,tileWidthIn:12,wastePercent:10,tilesPerBox:10});
-  assert.equal(wall.tilesWithWaste,1100);
+  assert.equal(wall.tilesWithWaste,110);
   const list = estimateShoppingList({
     areaSqFt:100,tileLengthIn:12,tileWidthIn:24,tileWastePercent:10,tilesPerBox:8,
     groutCoveragePerPackageSqFt:50,groutOveragePercent:10,
