@@ -10,10 +10,13 @@
     "test": "tsx --test"
   },
   "dependencies": {
-    "astro": "^5.7.0"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
     "tsx": "^4.19.0"
+  },
+  "engines": {
+    "node": ">=22.22.0 <23"
   }
 }
