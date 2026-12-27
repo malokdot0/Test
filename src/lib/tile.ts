@@ -218,3 +218,68 @@ export function estimateWallTiles(input: WallTileEstimateInput): WallTileEstimat
     surplusTiles: purchasedTiles - tilesWithWaste
   };
 }
+export type ProjectCostInput = {
+  netAreaSqFt: number;
+  wastePercent: number;
+  tilePricePerSqFt: number;
+  groutPackages: number;
+  groutPricePerPackage: number;
+  mortarBags: number;
+  mortarPricePerBag: number;
+  laborPricePerSqFt: number;
+  otherCosts: number;
+  taxPercent: number;
+};
+
+export type ProjectCostEstimate = {
+  areaWithWasteSqFt: number;
+  tileCost: number;
+  groutCost: number;
+  mortarCost: number;
+  laborCost: number;
+  otherCosts: number;
+  subtotal: number;
+  tax: number;
+  total: number;
+};
+
+function nonNegative(name: string, value: number): void {
+  if (!Number.isFinite(value) || value < 0) throw new Error(`${name} must be a valid number of zero or more.`);
+}
+function money(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+/** Uses only user-entered prices and quantities; grout/mortar consumption is not guessed. */
+export function estimateProjectCost(input: ProjectCostInput): ProjectCostEstimate {
+  if (!Number.isFinite(input.netAreaSqFt) || input.netAreaSqFt <= 0) {
+    throw new Error("Net project area must be greater than zero.");
+  }
+  if (!Number.isFinite(input.wastePercent) || input.wastePercent < 0 || input.wastePercent > 30) {
+    throw new Error("Waste allowance must be between 0% and 30%.");
+  }
+  const values: [string, number][] = [
+    ["Tile price per sq ft", input.tilePricePerSqFt],
+    ["Grout package quantity", input.groutPackages],
+    ["Grout price per package", input.groutPricePerPackage],
+    ["Mortar bag quantity", input.mortarBags],
+    ["Mortar price per bag", input.mortarPricePerBag],
+    ["Labor price per sq ft", input.laborPricePerSqFt],
+    ["Other costs", input.otherCosts],
+    ["Tax rate", input.taxPercent]
+  ];
+  for (const [name, value] of values) nonNegative(name, value);
+  if (!Number.isInteger(input.groutPackages)) throw new Error("Grout package quantity must be a whole number.");
+  if (!Number.isInteger(input.mortarBags)) throw new Error("Mortar bag quantity must be a whole number.");
+  if (input.taxPercent > 100) throw new Error("Tax rate cannot exceed 100%.");
+
+  const areaWithWasteSqFt = input.netAreaSqFt * (1 + input.wastePercent / 100);
+  const tileCost = money(areaWithWasteSqFt * input.tilePricePerSqFt);
+  const groutCost = money(input.groutPackages * input.groutPricePerPackage);
+  const mortarCost = money(input.mortarBags * input.mortarPricePerBag);
+  const laborCost = money(input.netAreaSqFt * input.laborPricePerSqFt);
+  const otherCosts = money(input.otherCosts);
+  const subtotal = money(tileCost + groutCost + mortarCost + laborCost + otherCosts);
+  const tax = money(subtotal * input.taxPercent / 100);
+  return { areaWithWasteSqFt, tileCost, groutCost, mortarCost, laborCost, otherCosts, subtotal, tax, total: money(subtotal + tax) };
+}

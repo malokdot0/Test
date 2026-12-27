@@ -72,3 +72,33 @@ test("wall tile estimator handles one backsplash wall and rejects invalid openin
   assert.equal(r.baseTileCount,72);
   assert.throws(() => estimateWallTiles({mainWallWidthFt:10,wallHeightFt:2,additionalWallWidthFt:0,additionalWallCount:0,openingAreaSqFt:20,tileLengthIn:6,tileWidthIn:6,wastePercent:0,tilesPerBox:10}));
 });
+
+import { estimateProjectCost } from "../src/lib/tile.ts";
+
+test("project cost estimator calculates user-entered costs and tax", () => {
+  const r = estimateProjectCost({netAreaSqFt:100,wastePercent:10,tilePricePerSqFt:4,groutPackages:2,groutPricePerPackage:25,mortarBags:3,mortarPricePerBag:18,laborPricePerSqFt:5,otherCosts:40,taxPercent:8.25});
+  assert.equal(r.areaWithWasteSqFt,110);
+  assert.equal(r.tileCost,440);
+  assert.equal(r.groutCost,50);
+  assert.equal(r.mortarCost,54);
+  assert.equal(r.laborCost,500);
+  assert.equal(r.otherCosts,40);
+  assert.equal(r.subtotal,1084);
+  assert.equal(r.tax,89.43);
+  assert.equal(r.total,1173.43);
+});
+
+test("project cost estimator rounds line items to cents and supports zero optional costs", () => {
+  const r = estimateProjectCost({netAreaSqFt:12.5,wastePercent:0,tilePricePerSqFt:2.333,groutPackages:0,groutPricePerPackage:0,mortarBags:0,mortarPricePerBag:0,laborPricePerSqFt:0,otherCosts:0,taxPercent:0});
+  assert.equal(r.tileCost,29.16);
+  assert.equal(r.total,29.16);
+});
+
+test("project cost estimator rejects invalid area, quantities, prices and tax", () => {
+  const base = {netAreaSqFt:100,wastePercent:10,tilePricePerSqFt:4,groutPackages:2,groutPricePerPackage:25,mortarBags:3,mortarPricePerBag:18,laborPricePerSqFt:5,otherCosts:40,taxPercent:8};
+  assert.throws(() => estimateProjectCost({...base,netAreaSqFt:0}));
+  assert.throws(() => estimateProjectCost({...base,wastePercent:31}));
+  assert.throws(() => estimateProjectCost({...base,groutPackages:1.5}));
+  assert.throws(() => estimateProjectCost({...base,tilePricePerSqFt:-1}));
+  assert.throws(() => estimateProjectCost({...base,taxPercent:101}));
+});
