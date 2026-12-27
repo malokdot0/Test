@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { estimateTiles, estimateLayout } from "../src/lib/tile.ts";
+import { estimateTiles, estimateLayout, estimateGroutPackages } from "../src/lib/tile.ts";
 
 test("tile quantity, waste and full box rounding", () => {
   const r = estimateTiles({roomLength:12,roomWidth:10,tileLength:12,tileWidth:12,wastePercent:10,tilesPerBox:10});
