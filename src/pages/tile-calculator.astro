@@ -1,19 +1,19 @@
 ---
 import { estimateTiles } from "../lib/tile";
-const pageTitle = "Tile Calculator | Tilewise";
+const pageTitle = "Tile Calculator: Estimate Floor Tiles & Boxes | Tilewise";
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Estimate floor tile quantity, waste allowance and full boxes from your room dimensions." />
+  <meta name="description" content="Free tile calculator for floor area, tile quantities, waste allowance and full boxes. Estimate how many tiles you need from room and tile dimensions." />
   <meta name="robots" content="noindex, nofollow" />
   <title>{pageTitle}</title>
 </head>
 <body>
 <main class="shell">
   <a class="back" href="/">← TILEWISE</a>
-  <header><p class="eyebrow">PROJECT CALCULATOR</p><h1>Tile quantity <em>estimator</em></h1><p>Enter your measurements to estimate tile count and full boxes.</p></header>
+  <header><p class="eyebrow">PROJECT CALCULATOR</p><h1>Tile calculator: <em>tiles & boxes</em></h1><p>Calculate floor tile quantity, account for waste and round up to the full boxes you need. Enter room dimensions and tile size to get a practical estimate.</p></header>
   <section class="panel">
     <div class="fields">
       <label>Room length (ft)<input id="length" type="number" min=".01" step=".01" value="12"></label>
@@ -34,6 +34,21 @@ const pageTitle = "Tile Calculator | Tilewise";
     </div>
     <p class="note">This is a rectangular-area estimate, not a cutting-layout plan. Complex layouts, diagonal patterns, niches, borders and irregular rooms may require additional allowance. The estimate rounds tile counts up, applies your waste percentage, then rounds up to full boxes. Check the tile manufacturer's stated coverage and box quantity before ordering.</p>
     <button class="secondary" id="print" type="button">Print / Save as PDF</button>
+  </section>
+  <section class="panel guide">
+    <h2>How to calculate how many floor tiles you need</h2>
+    <p>Start by measuring the floor length and width in feet. Multiply them to find the area in square feet. Then calculate the area covered by one tile: multiply its length by its width in inches and divide by 144.</p>
+    <p><strong>Tile area (sq ft) = tile length (in) × tile width (in) ÷ 144.</strong> Divide the floor area by the tile area to estimate the base tile count. Apply a waste allowance for cuts and breakage, then divide by the number of tiles in each box and round up to a whole box.</p>
+    <h3>Example: a 12 ft × 10 ft room</h3>
+    <p>A 12-by-10-foot rectangular floor is 120 sq ft. With 12-by-12-inch tiles, the base estimate is 120 tiles. Adding 10% waste gives 132 tiles. If each box contains 10 tiles, plan to buy 14 boxes (140 tiles).</p>
+    <h2>Tile calculator questions</h2>
+    <h3>How much extra tile should I buy?</h3>
+    <p>Choose a waste allowance based on the tile pattern, room shape, cuts, breakage and installer guidance. There is no single percentage that suits every project. Complex patterns and irregular rooms can need more material than a simple rectangular layout.</p>
+    <h3>How do I calculate the number of tile boxes?</h3>
+    <p>Divide the tile quantity required, including your waste allowance, by the number of tiles in one box. Round up because suppliers generally sell full boxes. Check the actual box coverage and tile count printed on the product packaging.</p>
+    <h3>Does this calculator create a cutting plan?</h3>
+    <p>No. This calculator estimates quantities from rectangular floor area. Use the <a href="/layout-planner/">tile layout planner</a> to compare a basic straight-grid layout and edge cuts. Diagonal, staggered, herringbone and irregular layouts need separate planning.</p>
+    <p class="related">Continue planning: <a href="/wall-tile-estimator/">shower and backsplash tile estimator</a> · <a href="/grout-estimator/">grout estimator</a> · <a href="/shopping-list/">tile project shopping list</a>.</p>
   </section>
 </main>
 <script>
@@ -74,7 +89,7 @@ header{padding:52px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:
 label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
 button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
 .results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:26px}.results .highlight{border-color:#f4a261}
-.note,#error{color:#aebbd0;line-height:1.6;font-size:13px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+.note,#error{color:#aebbd0;line-height:1.6;font-size:13px}.guide{margin-top:22px}.guide h2{font-size:21px;margin:4px 0 12px}.guide h3{font-size:16px;margin:22px 0 8px}.guide p{color:#b9c5d7;line-height:1.75}.guide a{color:#f4a261}.guide .related{border-top:1px solid #2b3b52;padding-top:18px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
 @media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}
 @media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.note{color:#444}}
 </style>
