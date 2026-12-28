@@ -179,3 +179,15 @@ test("cost estimator calculates tile cost from unrounded area while displaying h
   assert.equal(r.areaWithWasteSqFt,110.01);
   assert.equal(r.tileCost,11001.1);
 });
+
+test("shopping list does not add a phantom tile from floating-point waste rounding", () => {
+  const r = estimateShoppingList({
+    areaSqFt:100,tileLengthIn:12,tileWidthIn:24,tileWastePercent:10,tilesPerBox:8,
+    groutCoveragePerPackageSqFt:50,groutOveragePercent:10,
+    mortarCoveragePerBagSqFt:45,mortarOveragePercent:5
+  });
+  assert.equal(r.tileBaseCount,50);
+  assert.equal(r.tileCountWithWaste,55);
+  assert.equal(r.tileBoxes,7);
+  assert.equal(r.tilesPurchased,56);
+});

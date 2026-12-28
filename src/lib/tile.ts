@@ -21,6 +21,13 @@ function ceilCount(value: number): number {
   return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
 }
 
+function wholeCount(value: number): number {
+  // Avoid rounding an exact integer upward when binary floating-point yields
+  // a tiny positive representation error (for example 50 * 1.1 = 55.00000000000001).
+  const tolerance = Number.EPSILON * Math.max(1, Math.abs(value)) * 4;
+  return Math.ceil(value - tolerance);
+}
+
 function positive(name: string, value: number): void {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error(`${name} must be a number greater than zero.`);
