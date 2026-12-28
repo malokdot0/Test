@@ -1,17 +1,17 @@
 ---
-const pageTitle = "Grout Estimator | Tilewise";
+const pageTitle = "Grout Calculator: Estimate Grout Bags & Coverage | Tilewise";
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Estimate grout packages using coverage from your exact product's manufacturer data sheet or coverage calculator." />
+  <meta name="description" content="Use this grout calculator to estimate grout bags from your project area, product-specific coverage per package and a waste allowance." />
   <meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
 </head>
 <body>
 <main class="shell">
   <a class="back" href="/">← TILEWISE</a>
-  <header><p class="eyebrow">PRODUCT-SPECIFIC PROJECT CALCULATOR</p><h1>Grout quantity <em>estimator</em></h1><p>Use the coverage stated for your exact grout product. Tilewise calculates the packages to buy without guessing a universal coverage rate.</p></header>
+  <header><p class="eyebrow">PRODUCT-SPECIFIC PROJECT CALCULATOR</p><h1>Grout calculator: <em>estimate packages</em></h1><p>Estimate how many grout packages your tile project may need. Enter the coverage for your exact grout product and Tilewise will account for your selected overage and round up to whole packages.</p></header>
   <section class="panel">
     <div class="fields">
       <label>Area to grout (sq ft)<input id="area" type="number" min="0.01" step="0.01" value="120" /></label>
@@ -30,6 +30,28 @@ const pageTitle = "Grout Estimator | Tilewise";
     <p id="summary" class="summary-note">Enter the manufacturer's coverage per package to calculate your estimate.</p>
     <p class="note">This calculator only converts your entered product coverage into a package quantity. It does not independently verify the product, coverage chart, package size or regional formulation. Actual jobsite use can differ due to tile dimensions, joint width and depth, tile edges, surface conditions, waste and installation method. Follow the current product data sheet and installer guidance.</p>
     <button class="secondary" id="print" type="button">Print / Save as PDF</button>
+  </section>
+  <section class="panel guide">
+    <p class="eyebrow">HOW THE GROUT CALCULATION WORKS</p>
+    <h2>How to calculate how much grout you need</h2>
+    <p>Grout use depends on more than floor area. Tile length and width, tile thickness, the installed joint width and depth, the grout formulation, and jobsite conditions all affect coverage. That is why this estimator asks for the coverage of your exact product instead of applying one generic pounds-per-square-foot rate.</p>
+    <ol>
+      <li><strong>Measure the area.</strong> Add the floor or wall sections that will actually be grouted. Exclude areas that will not receive grout.</li>
+      <li><strong>Find product coverage.</strong> Use the current manufacturer calculator, coverage chart or technical data sheet for your selected grout, tile dimensions and joint size. Enter the coverage for one package in square feet.</li>
+      <li><strong>Choose an overage.</strong> Add an allowance for waste, spillage and cleanup. Follow the product guidance and installer advice for your project.</li>
+      <li><strong>Round up to whole packages.</strong> The estimator divides the area including overage by the coverage per package and rounds up, because partial packages are not normally sold.</li>
+    </ol>
+    <div class="formula"><strong>Formula</strong><p>Area with overage = project area × (1 + overage percentage ÷ 100)</p><p>Packages to buy = round up (area with overage ÷ coverage per package)</p></div>
+    <h3>Worked example</h3>
+    <p>Suppose your area is 120 sq ft, the selected grout covers 50 sq ft per package according to its current product information, and you choose 10% overage. The adjusted area is 132 sq ft. Then 132 ÷ 50 = 2.64, so the estimate rounds up to <strong>3 packages</strong>. This is an illustration of the arithmetic, not a coverage recommendation for any grout brand.</p>
+    <h3>What changes grout coverage?</h3>
+    <p>Smaller tiles usually create more joint length over the same area. Wider or deeper joints generally require more grout. Actual tile dimensions, cushion or irregular edges, surface texture, installation technique and cleanup can also change consumption. Manufacturer calculators describe their results as estimates, not guarantees.</p>
+    <h3>Grout calculator FAQs</h3>
+    <details><summary>How many bags of grout do I need for 100 square feet?</summary><p>There is no reliable universal bag count. Find the coverage per bag for your exact grout and joint configuration, add an appropriate overage, then divide and round up. For example, at 40 sq ft per bag and 10% overage, 100 sq ft requires 110 ÷ 40 = 2.75, or 3 bags.</p></details>
+    <details><summary>Can I calculate grout quantity from tile size and joint width alone?</summary><p>Those dimensions are important, but a trustworthy product quantity also depends on grout formulation, density, package size and manufacturer coverage data. Use the manufacturer's calculator or current technical data sheet for the product you plan to install.</p></details>
+    <details><summary>What overage should I use?</summary><p>There is no single allowance for every installation. MAPEI's US tile-grout calculator recommends 5% to 10% overage; LATICRETE's grout guidance advises adding 10% for waste, spillage and cleanup. Follow the instructions for your exact product and adjust for tile and jobsite conditions.</p></details>
+    <details><summary>Does this tool calculate grout weight in pounds?</summary><p>No. It estimates the number of packages using the coverage per package that you enter. It does not infer a bag weight or convert generic coverage into pounds. Check the selected product's packaging and current technical data.</p></details>
+    <p class="guide-links">Need the tile area first? Use the <a href="/tile-calculator/">tile calculator</a>, then return here with the groutable area and product coverage.</p>
   </section>
   <section class="panel references">
     <p class="eyebrow">OFFICIAL MANUFACTURER SOURCES</p><h2>Get the right coverage figure first.</h2>
@@ -81,6 +103,6 @@ header{padding:48px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:
 label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
 button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}.hint,.note,#error,.summary-note{color:#aebbd0;line-height:1.65;font-size:13px}.hint{padding:12px 14px;background:#0b1423;border-left:2px solid #f4a261;border-radius:5px}.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
 .results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:24px}.results .highlight{border-color:#f4a261}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
-.references h2{font-size:23px}.references li{margin:12px 0;color:#c6d2e2;line-height:1.5}.references a{color:#f4a261}.fine{font-size:12px;color:#9eacc0;line-height:1.6}
+.guide h2{font-size:25px;margin:8px 0 12px}.guide h3{font-size:18px;margin:24px 0 8px}.guide p,.guide li{color:#b9c5d7;line-height:1.75}.guide li{margin:10px 0}.guide ol{padding-left:22px}.formula{padding:16px 18px;background:#0b1423;border:1px solid #34465e;border-radius:10px;margin:18px 0}.formula p{margin:8px 0}.guide details{padding:14px 0;border-top:1px solid #2b3b52}.guide summary{cursor:pointer;font-weight:750;color:#f3f6fb}.guide details p{margin-bottom:0}.guide-links a{color:#f4a261}.references h2{font-size:23px}.references li{margin:12px 0;color:#c6d2e2;line-height:1.5}.references a{color:#f4a261}.fine{font-size:12px;color:#9eacc0;line-height:1.6}
 @media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}@media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.note,.hint,.references>p,.references li{color:#333}}
 </style>
