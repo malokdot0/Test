@@ -1,17 +1,17 @@
 ---
-const pageTitle = "Tile Project Cost Estimator | Tilewise";
+const pageTitle = "Tile Installation Cost Calculator | Tilewise";
 ---
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="Estimate tile project material, labor and tax costs using your own local prices and quantities." />
+<meta name="description" content="Use this tile installation cost calculator to estimate tile, grout, mortar, labor and tax costs with your own supplier and installer prices." />
 <meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
 </head>
 <body>
 <main class="shell">
 <a class="back" href="/">← TILEWISE</a>
-<header><p class="eyebrow">PROJECT BUDGET PLANNER</p><h1>Tile project <em>cost estimator</em></h1><p>Build a transparent budget using prices from your local supplier or installer. No market prices or material coverage rates are assumed.</p></header>
+<header><p class="eyebrow">PROJECT BUDGET PLANNER</p><h1>Tile installation <em>cost calculator</em></h1><p>Estimate your tile project's material, labor and tax costs with prices from your own supplier or installer. No local market prices or material coverage rates are assumed.</p></header>
 <section class="panel">
 <h2>1. Tile area and price</h2>
 <div class="fields">
@@ -46,6 +46,29 @@ const pageTitle = "Tile Project Cost Estimator | Tilewise";
 </div>
 <p class="note">This is a budget estimate, not a supplier quote. Prices, quantities, tax treatment and labor basis are supplied by you. Confirm sales tax, delivery, underlayment, waterproofing, tools, disposal and any additional charges with your supplier or installer. Tax is applied to the entire subtotal as a planning assumption; actual taxable items and rates vary by location.</p>
 <button class="secondary" id="print" type="button">Print / Save as PDF</button>
+</section>
+<section class="panel guide">
+<h2>How to estimate tile installation cost</h2>
+<p>A useful tile installation budget separates material quantities, product prices, labor and taxes. This calculator uses your entered prices and quantities so the estimate reflects your quote rather than an assumed national average.</p>
+<ol>
+<li><strong>Measure the net area.</strong> Enter the floor or wall area that will receive tile. Measure separate rooms or surfaces and add them together.</li>
+<li><strong>Allow for tile waste.</strong> The tile purchase area is net area plus your selected waste percentage. More cuts, diagonal or patterned layouts, fragile tile and complicated rooms can change the allowance. Confirm it with your installer.</li>
+<li><strong>Enter material quantities.</strong> Use the tile boxes, grout packages and mortar bags determined from the exact product packaging or manufacturer coverage data. Do not assume grout and mortar cover the same area as tile.</li>
+<li><strong>Add labor and other charges.</strong> Enter the installer's labor rate on the basis they quoted. Add preparation, waterproofing, underlayment, trim, delivery, demolition or disposal under other costs where applicable.</li>
+<li><strong>Review tax and the total.</strong> This tool applies your entered tax rate to the entire subtotal as a simplified planning assumption. Actual taxability and rates depend on location and the items or services purchased.</li>
+</ol>
+<div class="formula"><strong>Calculation used</strong><p>Tile area to purchase = net area × (1 + waste % ÷ 100)</p><p>Tile cost = tile area to purchase × tile price per sq ft</p><p>Labor cost = net area × labor price per sq ft</p><p>Subtotal = tile + grout + mortar + labor + other costs</p><p>Estimated total = subtotal + (subtotal × tax % ÷ 100)</p></div>
+<h3>Worked example</h3>
+<p>With the sample inputs shown above—100 sq ft of net area, 10% tile waste, $4 per sq ft tile, two grout packages at $25 each, three mortar bags at $18 each, $5 per sq ft labor, $40 in other costs and 8.25% estimated tax—the tile purchase area is 110 sq ft. The material and labor subtotal is <strong>$1,084.00</strong>, estimated tax is <strong>$89.43</strong>, and the illustrative total is <strong>$1,173.43</strong>. These are example inputs, not a market quote or a recommended installation price.</p>
+<h3>Costs that are easy to overlook</h3>
+<p>Depending on the job, a complete quote may also include substrate repair or leveling, demolition and haul-away, waterproofing, backer board or uncoupling membrane, edge profiles, transitions, movement joints, sealers, delivery, tool rental and minimum labor charges. Add applicable amounts to Other project costs, and ask the installer which items are already included.</p>
+<h3>Tile installation cost calculator FAQs</h3>
+<details><summary>How much does it cost to install tile per square foot?</summary><p>There is no single reliable price for every project. Tile material, tile format, surface preparation, layout, removal of old flooring, location and installer scope all affect the quote. Enter the current prices you receive to build a project-specific estimate.</p></details>
+<details><summary>Does the calculator include tile waste?</summary><p>Yes. The selected waste allowance increases the tile purchase area and tile material cost. Labor is calculated on net area because the tool assumes the entered labor rate is quoted per square foot of installed project area.</p></details>
+<details><summary>Are grout and mortar quantities calculated automatically?</summary><p>No. Enter package or bag quantities based on the exact product's coverage information and your project conditions. Grout and mortar coverage vary by product and installation details.</p></details>
+<details><summary>Does the tax estimate reflect my local sales tax rules?</summary><p>Not automatically. The tax field applies one rate to the full subtotal for planning. Confirm which materials and services are taxable and the correct rate with your local tax authority or supplier.</p></details>
+<details><summary>What is not included automatically?</summary><p>Preparation, demolition, waterproofing, underlayment, trim, delivery, disposal, tools and other job-specific charges are not calculated unless you add them to Other project costs.</p></details>
+<p class="guide-links">Calculate tile quantities first with the <a href="/tile-calculator/">tile calculator</a>, then estimate grout packages with the <a href="/grout-estimator/">grout calculator</a>.</p>
 </section>
 </main>
 <script>
@@ -91,7 +114,7 @@ input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e
 button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}
 .results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}.results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}
 .results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:23px}.results .highlight{border-color:#f4a261;grid-column:1/-1}.results .highlight strong{font-size:30px}
-.note,#error{color:#aebbd0;line-height:1.65;font-size:13px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+.note,#error{color:#aebbd0;line-height:1.65;font-size:13px}.guide h2{font-size:25px;margin:4px 0 14px}.guide h3{font-size:18px;margin:24px 0 8px}.guide p,.guide li{color:#b9c5d7;line-height:1.75}.guide li{margin:10px 0}.guide ol{padding-left:22px}.formula{padding:16px 18px;background:#0b1423;border:1px solid #34465e;border-radius:10px;margin:18px 0}.formula p{margin:8px 0}.guide details{padding:14px 0;border-top:1px solid #2b3b52}.guide summary{cursor:pointer;font-weight:750;color:#f3f6fb}.guide details p{margin-bottom:0}.guide-links a{color:#f4a261}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
 @media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}.results .highlight{grid-column:auto}}
 @media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.hint,.note{color:#333}}
 </style>
