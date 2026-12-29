@@ -133,8 +133,12 @@ export function estimateGroutVolumeLitres(input: {
     throw new Error("Grout joint width must be smaller than both tile dimensions.");
   }
   const areaM2 = input.lengthM * input.widthM;
-  const jointFraction = input.jointWidthMm / input.tileLengthMm + input.jointWidthMm / input.tileWidthMm;
-  return areaM2 * 1_000_000 * jointFraction * input.jointDepthMm / 1_000_000;
+  // Periodic grid estimate: tile area divided by the full tile-plus-joint module.
+  // This avoids double-counting joint intersections in the two additive joint bands.
+  const moduleAreaMm2 = (input.tileLengthMm + input.jointWidthMm) * (input.tileWidthMm + input.jointWidthMm);
+  const tileAreaMm2 = input.tileLengthMm * input.tileWidthMm;
+  const jointFraction = 1 - tileAreaMm2 / moduleAreaMm2;
+  return areaM2 * jointFraction * input.jointDepthMm;
 }
 
 export type GroutPackageEstimateInput = {
