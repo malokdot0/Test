@@ -18,7 +18,14 @@ export type TileEstimate = {
 };
 
 function ceilCount(value: number): number {
-  return Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error("The estimate is outside the supported calculation range.");
+  }
+  const result = Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
+  if (!Number.isSafeInteger(result)) {
+    throw new Error("The estimate is too large to calculate safely. Enter smaller measurements.");
+  }
+  return result;
 }
 
 
@@ -112,6 +119,9 @@ export function estimateLayout(input: LayoutInput): LayoutEstimate {
   const alongWidth = layoutAxis(input.roomWidth, tileW, input.jointWidth, input.alignment);
   const totalPieces = alongLength.pieces * alongWidth.pieces;
   const fullTiles = alongLength.fullTiles * alongWidth.fullTiles;
+  if (!Number.isSafeInteger(totalPieces) || !Number.isSafeInteger(fullTiles)) {
+    throw new Error("The layout is too large to calculate safely. Enter smaller room or tile measurements.");
+  }
   return {
     rows: alongWidth.pieces, columns: alongLength.pieces, totalPieces, fullTiles,
     cutPieces: totalPieces - fullTiles,
@@ -138,7 +148,9 @@ export function estimateGroutVolumeLitres(input: {
   const moduleAreaMm2 = (input.tileLengthMm + input.jointWidthMm) * (input.tileWidthMm + input.jointWidthMm);
   const tileAreaMm2 = input.tileLengthMm * input.tileWidthMm;
   const jointFraction = 1 - tileAreaMm2 / moduleAreaMm2;
-  return areaM2 * jointFraction * input.jointDepthMm;
+  const litres = areaM2 * jointFraction * input.jointDepthMm;
+  if (!Number.isFinite(litres)) throw new Error("The grout volume is outside the supported calculation range.");
+  return litres;
 }
 
 export type GroutPackageEstimateInput = {
@@ -266,7 +278,10 @@ function nonNegative(name: string, value: number): void {
   if (!Number.isFinite(value) || value < 0) throw new Error(`${name} must be a valid number of zero or more.`);
 }
 function money(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
+  if (!Number.isFinite(value)) throw new Error("The project cost is outside the supported calculation range.");
+  const rounded = Math.round((value + Number.EPSILON) * 100) / 100;
+  if (!Number.isFinite(rounded)) throw new Error("The project cost is outside the supported calculation range.");
+  return rounded;
 }
 
 /** Uses only user-entered prices and quantities; grout/mortar consumption is not guessed. */
