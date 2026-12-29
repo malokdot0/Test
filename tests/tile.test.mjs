@@ -39,6 +39,15 @@ test("a room smaller than one tile is one cut piece per axis", () => {
   assert.equal(r.edgeCutLength,8);
   assert.equal(r.edgeCutWidth,9);
 });
+test("start alignment for a room smaller than one tile excludes a wall-edge grout joint", () => {
+  const r = estimateLayout({roomLength:8,roomWidth:9,tileLength:12,tileWidth:12,jointWidth:0.125,orientation:"straight",alignment:"start"});
+  assert.equal(r.totalPieces,1);
+  assert.equal(r.fullTiles,0);
+  assert.equal(r.cutPieces,1);
+  assert.equal(r.edgeCutLength,8);
+  assert.equal(r.edgeCutWidth,9);
+});
+
 test("start alignment counts a complete final tile when dimensions fit exactly", () => {
   const r = estimateLayout({roomLength:24,roomWidth:24,tileLength:12,tileWidth:12,jointWidth:0,orientation:"straight",alignment:"start"});
   assert.equal(r.totalPieces,4);
