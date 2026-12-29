@@ -106,10 +106,10 @@ test("project cost estimator rejects invalid area, quantities, prices and tax", 
 
 test("mortar bag estimator uses exact product coverage and rounds up", () => {
   const r = estimateMortarBags({areaSqFt:100,coveragePerBagSqFt:45,overagePercent:10});
-  assert.equal(r.areaWithOverageSqFt,110);
+  assert.ok(Math.abs(r.areaWithOverageSqFt-110)<1e-9);
   assert.equal(r.bagsRequired,3);
   assert.equal(r.estimatedCoveragePurchasedSqFt,135);
-  assert.equal(r.remainingCoverageSqFt,25);
+  assert.ok(Math.abs(r.remainingCoverageSqFt-25)<1e-9);
 });
 test("mortar bag estimator rejects missing coverage and invalid overage", () => {
   assert.throws(() => estimateMortarBags({areaSqFt:100,coveragePerBagSqFt:0,overagePercent:10}));
