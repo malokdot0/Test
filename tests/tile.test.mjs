@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles, estimateGroutVolumeLitres, estimateProjectCost, estimateShoppingList } from "../src/lib/tile.ts";
+import { estimateTiles, estimateLayout, estimateGroutPackages, estimateWallTiles, estimateGroutVolumeLitres, estimateProjectCost, estimateShoppingList, estimateMortarBags } from "../src/lib/tile.ts";
 
 test("tile quantity, waste and full box rounding", () => {
   const r = estimateTiles({roomLength:12,roomWidth:10,tileLength:12,tileWidth:12,wastePercent:10,tilesPerBox:10});
@@ -103,6 +103,18 @@ test("project cost estimator rejects invalid area, quantities, prices and tax", 
 });
 
 
+
+test("mortar bag estimator uses exact product coverage and rounds up", () => {
+  const r = estimateMortarBags({areaSqFt:100,coveragePerBagSqFt:45,overagePercent:10});
+  assert.equal(r.areaWithOverageSqFt,110);
+  assert.equal(r.bagsRequired,3);
+  assert.equal(r.estimatedCoveragePurchasedSqFt,135);
+  assert.equal(r.remainingCoverageSqFt,25);
+});
+test("mortar bag estimator rejects missing coverage and invalid overage", () => {
+  assert.throws(() => estimateMortarBags({areaSqFt:100,coveragePerBagSqFt:0,overagePercent:10}));
+  assert.throws(() => estimateMortarBags({areaSqFt:100,coveragePerBagSqFt:45,overagePercent:31}));
+});
 
 test("shopping list rounds tile boxes, grout packages and mortar bags up independently", () => {
   const r = estimateShoppingList({
