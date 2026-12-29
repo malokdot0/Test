@@ -21,7 +21,9 @@ function ceilCount(value: number): number {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error("The estimate is outside the supported calculation range.");
   }
-  const result = Math.ceil(value - Number.EPSILON * Math.max(1, Math.abs(value)) * 4);
+  // Scale the floating-point tolerance to the value; an absolute epsilon
+  // would incorrectly round tiny positive fractions down to zero.
+  const result = Math.ceil(value - Number.EPSILON * Math.abs(value) * 4);
   if (!Number.isSafeInteger(result)) {
     throw new Error("The estimate is too large to calculate safely. Enter smaller measurements.");
   }
