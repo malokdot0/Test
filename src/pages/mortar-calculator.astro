@@ -1,0 +1,84 @@
+---
+const pageTitle = "Thinset & Mortar Calculator: Estimate Bags | Tilewise";
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Estimate how many thinset or tile mortar bags you need. Enter your project area, exact product coverage per bag and an overage allowance." />
+<meta name="robots" content="noindex, nofollow" /><title>{pageTitle}</title>
+</head>
+<body>
+<main class="shell">
+<a class="back" href="/">← TILEWISE</a>
+<header><p class="eyebrow">THINSET & TILE MORTAR ESTIMATOR</p><h1>Mortar calculator <em>for tile projects</em></h1><p>Estimate the number of thinset or tile mortar bags using the coverage published for your exact product, package size and installation method.</p></header>
+<section class="panel">
+<h2>Enter your project details</h2>
+<div class="fields">
+<label>Area to cover (sq ft)<input id="area" type="number" min="0.01" step="0.01" value="100" /></label>
+<label>Product coverage per bag (sq ft)<input id="coverage" type="number" min="0.01" step="0.01" placeholder="Check the product TDS" /></label>
+<label>Overage allowance<select id="overage"><option value="0">0%</option><option value="5">5%</option><option value="10" selected>10%</option><option value="15">15%</option><option value="20">20%</option></select></label>
+</div>
+<p class="hint">Enter the coverage for the exact mortar product and bag size. Coverage changes with trowel notch, tile dimensions, substrate flatness, application thickness and installation technique. Do not use a generic coverage rate or another product's data.</p>
+<button id="calculate" type="button">Calculate mortar bags</button><p id="error" role="alert" aria-live="polite"></p>
+<div class="results" aria-live="polite">
+<div><small>Area including overage</small><strong id="adjusted">—</strong></div>
+<div class="highlight"><small>Bags to purchase</small><strong id="bags">—</strong></div>
+<div><small>Coverage purchased</small><strong id="purchased">—</strong></div>
+<div><small>Remaining estimated coverage</small><strong id="remaining">—</strong></div>
+</div>
+<p class="note">Formula: adjusted area = project area × (1 + overage percentage ÷ 100). Bags required = round up (adjusted area ÷ coverage per bag). The result is a planning estimate; confirm the current product technical data sheet (TDS), local packaging and installer requirements before purchase.</p>
+<button class="secondary" id="print" type="button">Print / Save as PDF</button>
+</section>
+<section class="panel guide">
+<h2>How to estimate thinset or mortar quantity</h2>
+<ol><li>Measure the net area that will receive tile, in square feet.</li><li>Identify the exact mortar product and bag size you plan to use.</li><li>Find its coverage for your tile format and trowel notch in the current manufacturer TDS or calculator.</li><li>Choose an overage allowance based on the job and installer guidance.</li><li>Divide adjusted area by coverage per bag and round up to a whole bag.</li></ol>
+<h2>Why there is no universal mortar coverage rate</h2>
+<p>Different mortars, trowel sizes, tile backs, substrate conditions and application methods produce different coverage. A single generic square-feet-per-bag figure can understate or overstate what a real installation needs. Tilewise therefore asks you to supply the exact coverage rather than presenting an unverified manufacturer rate.</p>
+<h2>Frequently asked questions</h2>
+<h3>How many bags of thinset do I need for 100 square feet?</h3>
+<p>It depends on the exact product and installation method. For example only, if a bag covers 45 sq ft and you add 10% overage, the adjusted area is 110 sq ft. 110 ÷ 45 = 2.45, so you would round up to 3 bags.</p>
+<h3>Is thinset the same as tile mortar?</h3>
+<p>Thinset is commonly used to describe cement-based tile-setting mortar, but products differ. Follow the manufacturer's instructions for the specific tile, substrate and application.</p>
+<h3>Should I include waste or overage?</h3>
+<p>Use the allowance recommended by the product manufacturer or installer for your project. The overage control is separate from tile cutting waste because mortar coverage is affected by application conditions.</p>
+</section>
+<section class="panel related-tools"><h2>Complete your tile material estimate</h2><p>Estimate tile boxes, grout packages and the project budget with the other Tilewise tools.</p><p><a href="/tile-calculator/">Tile quantity calculator</a> · <a href="/grout-estimator/">Grout estimator</a> · <a href="/shopping-list/">Tile project shopping list</a> · <a href="/project-cost-estimator/">Project cost estimator</a></p></section>
+</main>
+<script>
+import { estimateMortarBags } from "../lib/tile";
+const $ = id => document.getElementById(id);
+function calculate(){
+ $("error").textContent="";
+ try{
+  const r=estimateMortarBags({areaSqFt:Number($("area").value),coveragePerBagSqFt:Number($("coverage").value),overagePercent:Number($("overage").value)});
+  $("adjusted").textContent=r.areaWithOverageSqFt.toFixed(2)+" sq ft";
+  $("bags").textContent=r.bagsRequired.toLocaleString();
+  $("purchased").textContent=r.estimatedCoveragePurchasedSqFt.toFixed(2)+" sq ft";
+  $("remaining").textContent=r.remainingCoverageSqFt.toFixed(2)+" sq ft";
+ }catch(e){
+  for(const id of ["adjusted","bags","purchased","remaining"]) $(id).textContent="—";
+  $("error").textContent=e instanceof Error?e.message:"Check your entries and try again.";
+ }
+}
+$("calculate").addEventListener("click",calculate);
+$("print").addEventListener("click",()=>window.print());
+$("area").addEventListener("change",calculate);$("coverage").addEventListener("change",calculate);$("overage").addEventListener("change",calculate);
+</script>
+</body>
+</html>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f3f6fb;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+.shell{max-width:940px;margin:auto;padding:32px 22px 70px}.back{color:#f4a261;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.14em}
+header{padding:48px 0 28px}.eyebrow{color:#f4a261;font-size:11px;letter-spacing:.2em;font-weight:800}h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.05em;margin:12px 0}h1 em{font-style:normal;color:#f4a261}header p:last-child,.hint,.note,.guide p,.guide li{color:#aebbd0;line-height:1.7}
+.panel{background:#111c2d;border:1px solid #2b3b52;border-radius:16px;padding:26px;margin-bottom:20px}.panel h2{font-size:21px;margin:20px 0 12px}.panel h2:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}label{display:grid;gap:8px;color:#b9c5d7;font-size:13px}
+input,select{width:100%;padding:13px;background:#0b1423;border:1px solid #34465e;border-radius:8px;color:white;font:inherit}
+.hint{font-size:12px;padding:12px 14px;background:#0b1423;border-left:2px solid #f4a261;border-radius:5px}
+button{margin-top:22px;padding:14px 19px;border:0;border-radius:8px;background:#f4a261;color:#111827;font-weight:800;cursor:pointer}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}.results div{padding:18px;background:#0b1423;border:1px solid #293a51;border-radius:10px}.results small{display:block;color:#9eacc0;margin-bottom:9px}.results strong{font-size:24px}.results .highlight{border-color:#f4a261}
+.note,#error{color:#aebbd0;line-height:1.65;font-size:13px}#error{color:#ff9b9b}.secondary{background:transparent;color:#f3f6fb;border:1px solid #52627a}
+.guide h3{font-size:16px}.guide ol{padding-left:22px}.guide li{margin:9px 0}.related-tools a{color:#f4a261}
+@media(max-width:560px){.fields,.results{grid-template-columns:1fr}.panel{padding:18px}}
+@media print{body{background:white;color:#111}.back,button{display:none}.panel,.results div{background:white;color:#111;border:1px solid #bbb}.hint,.note,.guide p,.guide li{color:#333}}
+</style>
