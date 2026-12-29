@@ -212,3 +212,25 @@ test("shopping list does not add a phantom tile from floating-point waste roundi
   assert.equal(r.tileBoxes,7);
   assert.equal(r.tilesPurchased,56);
 });
+
+test("centered layout counts exact-fit tiles with a nonzero grout joint", () => {
+  const r = estimateLayout({roomLength:24.125,roomWidth:24.125,tileLength:12,tileWidth:12,jointWidth:0.125,orientation:"straight",alignment:"center"});
+  assert.equal(r.columns,2);
+  assert.equal(r.rows,2);
+  assert.equal(r.totalPieces,4);
+  assert.equal(r.fullTiles,4);
+  assert.equal(r.cutPieces,0);
+  assert.equal(r.edgeCutLength,12);
+  assert.equal(r.edgeCutWidth,12);
+});
+
+test("start-aligned layout counts exact-fit tiles with a nonzero grout joint", () => {
+  const r = estimateLayout({roomLength:24.125,roomWidth:24.125,tileLength:12,tileWidth:12,jointWidth:0.125,orientation:"straight",alignment:"start"});
+  assert.equal(r.columns,2);
+  assert.equal(r.rows,2);
+  assert.equal(r.totalPieces,4);
+  assert.equal(r.fullTiles,4);
+  assert.equal(r.cutPieces,0);
+  assert.equal(r.edgeCutLength,0);
+  assert.equal(r.edgeCutWidth,0);
+});
