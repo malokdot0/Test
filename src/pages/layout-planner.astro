@@ -52,8 +52,8 @@ function render(){
     const tileW=input.orientation==="rotated"?input.tileLength:input.tileWidth;
     const pitchX=tileL+input.jointWidth,pitchY=tileW+input.jointWidth;
     const countX=r.columns,countY=r.rows;
-    let offsetX=input.alignment==="center"?(input.roomLength-(countX*tileL+(countX-1)*input.jointWidth))/2:0;
-    let offsetY=input.alignment==="center"?(input.roomWidth-(countY*tileW+(countY-1)*input.jointWidth))/2:0;
+    let offsetX=input.alignment==="center"?r.edgeCutLength:0;
+    let offsetY=input.alignment==="center"?r.edgeCutWidth:0;
     for(let i=0;i<=countX;i++){const line=document.createElementNS(ns,"line");let x=x0+(offsetX+i*pitchX)*scale;line.setAttribute("x1",Math.max(x0,Math.min(x0+rw,x)));line.setAttribute("x2",Math.max(x0,Math.min(x0+rw,x)));line.setAttribute("y1",y0);line.setAttribute("y2",y0+rh);line.setAttribute("stroke","#9bb0c8");line.setAttribute("stroke-width","1.3");svg.appendChild(line);}
     for(let i=0;i<=countY;i++){const line=document.createElementNS(ns,"line");let y=y0+(offsetY+i*pitchY)*scale;line.setAttribute("y1",Math.max(y0,Math.min(y0+rh,y)));line.setAttribute("y2",Math.max(y0,Math.min(y0+rh,y)));line.setAttribute("x1",x0);line.setAttribute("x2",x0+rw);line.setAttribute("stroke","#9bb0c8");line.setAttribute("stroke-width","1.3");svg.appendChild(line);}
   } catch(e){
