@@ -86,7 +86,7 @@ function layoutAxis(room: number, tile: number, joint: number, alignment: "cente
   }
 
   const completeModules = Math.floor((room + joint) / pitch + tolerance);
-  const remainder = Math.max(0, room - completeModules * pitch + joint);
+  // A wall edge has no grout joint before the first tile. Only add the joint\n  // after at least one complete tile module when calculating the final cut.\n  const remainder = Math.max(0, room - completeModules * pitch + (completeModules > 0 ? joint : 0));
   const hasEndPiece = remainder > tolerance;
   const endIsFull = Math.abs(remainder - tile) <= tolerance;
   return {
