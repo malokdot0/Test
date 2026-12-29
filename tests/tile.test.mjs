@@ -192,6 +192,13 @@ test("grout volume uses metric dimensions and rejects a joint as wide as a tile"
   assert.ok(Math.abs(litres - (1 - 10000 / (103 * 103)) * 10) < 1e-12);
   assert.throws(() => estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:3,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}));
 });
+test("calculators reject numeric overflow instead of returning infinite estimates", () => {
+  assert.throws(() => estimateTiles({roomLength:1e308,roomWidth:1e308,tileLength:12,tileWidth:12,wastePercent:0,tilesPerBox:10}), /supported calculation range|too large to calculate safely/i);
+  assert.throws(() => estimateLayout({roomLength:1e308,roomWidth:10,tileLength:1,tileWidth:1,jointWidth:0,orientation:"straight",alignment:"start"}), /too large to calculate safely/i);
+  assert.throws(() => estimateGroutVolumeLitres({lengthM:1e308,widthM:1e308,tileLengthMm:100,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}), /supported calculation range/i);
+  assert.throws(() => estimateProjectCost({netAreaSqFt:1e308,wastePercent:0,tilePricePerSqFt:1e308,groutPackages:0,groutPricePerPackage:0,mortarBags:0,mortarPricePerBag:0,laborPricePerSqFt:0,otherCosts:0,taxPercent:0}), /supported calculation range/i);
+});
+
 test("wall estimator requires a width when additional walls are selected", () => {
   assert.throws(() => estimateWallTiles({mainWallWidthFt:5,wallHeightFt:8,additionalWallWidthFt:0,additionalWallCount:2,openingAreaSqFt:0,tileLengthIn:12,tileWidthIn:24,wastePercent:10,tilesPerBox:8}));
 });
