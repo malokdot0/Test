@@ -299,6 +299,32 @@ export function estimateProjectCost(input: ProjectCostInput): ProjectCostEstimat
 }
 
 
+export type MortarBagEstimateInput = {
+  areaSqFt: number;
+  coveragePerBagSqFt: number;
+  overagePercent: number;
+};
+
+export type MortarBagEstimate = {
+  areaWithOverageSqFt: number;
+  bagsRequired: number;
+  estimatedCoveragePurchasedSqFt: number;
+  remainingCoverageSqFt: number;
+};
+
+/** Uses coverage from the exact mortar product and package; no generic rate is assumed. */
+export function estimateMortarBags(input: MortarBagEstimateInput): MortarBagEstimate {
+  positive("Area to cover", input.areaSqFt);
+  positive("Coverage per bag", input.coveragePerBagSqFt);
+  if (!Number.isFinite(input.overagePercent) || input.overagePercent < 0 || input.overagePercent > 30) {
+    throw new Error("Overage must be between 0% and 30%.");
+  }
+  const areaWithOverageSqFt = input.areaSqFt * (1 + input.overagePercent / 100);
+  const bagsRequired = ceilCount(areaWithOverageSqFt / input.coveragePerBagSqFt);
+  const estimatedCoveragePurchasedSqFt = bagsRequired * input.coveragePerBagSqFt;
+  return { areaWithOverageSqFt, bagsRequired, estimatedCoveragePurchasedSqFt, remainingCoverageSqFt: estimatedCoveragePurchasedSqFt - areaWithOverageSqFt };
+}
+
 export type ShoppingListInput = {
   areaSqFt: number;
   tileLengthIn: number;
