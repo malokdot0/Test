@@ -192,7 +192,7 @@ test("grout volume uses metric dimensions and rejects a joint as wide as a tile"
   assert.ok(Math.abs(litres - (1 - 10000 / (103 * 103)) * 10) < 1e-12);
   assert.throws(() => estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:3,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}));
 });
-test("calculators reject numeric overflow instead of returning infinite estimates", () => {
+test("calculators reject numeric overflow and unsafe integer estimates", () => {
   assert.throws(() => estimateTiles({roomLength:1e308,roomWidth:1e308,tileLength:12,tileWidth:12,wastePercent:0,tilesPerBox:10}), /supported calculation range|too large to calculate safely/i);
   assert.throws(() => estimateLayout({roomLength:1e308,roomWidth:10,tileLength:1,tileWidth:1,jointWidth:0,orientation:"straight",alignment:"start"}), /too large to calculate safely/i);
   assert.throws(() => estimateGroutVolumeLitres({lengthM:1e308,widthM:1e308,tileLengthMm:100,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}), /supported calculation range/i);
