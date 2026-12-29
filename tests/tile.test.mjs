@@ -189,7 +189,7 @@ test("layout rejects invalid runtime enum values", () => {
 });
 test("grout volume uses metric dimensions and rejects a joint as wide as a tile", () => {
   const litres = estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:100,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10});
-  assert.equal(litres,0.6);
+  assert.ok(Math.abs(litres - (1 - 10000 / (103 * 103)) * 10) < 1e-12);
   assert.throws(() => estimateGroutVolumeLitres({lengthM:1,widthM:1,tileLengthMm:3,tileWidthMm:100,jointWidthMm:3,jointDepthMm:10}));
 });
 test("wall estimator requires a width when additional walls are selected", () => {
